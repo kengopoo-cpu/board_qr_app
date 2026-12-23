@@ -1,0 +1,19 @@
+{
+  "name": "BoardQR - 棚卸スキャンアプリ",
+  "short_name": "BoardQR",
+  "description": "完全オフライン対応 棚卸用QR/バーコードスキャンアプリ",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%230f172a'/%3E%3Crect x='28' y='28' width='52' height='52' rx='8' fill='none' stroke='%2338bdf8' stroke-width='12'/%3E%3Crect x='46' y='46' width='16' height='16' fill='%2338bdf8'/%3E%3Crect x='112' y='28' width='52' height='52' rx='8' fill='none' stroke='%2338bdf8' stroke-width='12'/%3E%3Crect x='130' y='46' width='16' height='16' fill='%2338bdf8'/%3E%3Crect x='28' y='112' width='52' height='52' rx='8' fill='none' stroke='%2338bdf8' stroke-width='12'/%3E%3Crect x='46' y='130' width='16' height='16' fill='%2338bdf8'/%3E%3Cpath d='M112 112h20v20h-20zm32 0h20v20h-20zm-32 32h20v20h-20zm32 0h20v20h-20z' fill='%2322c55e'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

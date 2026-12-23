@@ -1,0 +1,3068 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f172a'/%3E%3Crect x='10' y='10' width='18' height='18' rx='3' fill='none' stroke='%2338bdf8' stroke-width='4'/%3E%3Crect x='36' y='10' width='18' height='18' rx='3' fill='none' stroke='%2338bdf8' stroke-width='4'/%3E%3Crect x='10' y='36' width='18' height='18' rx='3' fill='none' stroke='%2338bdf8' stroke-width='4'/%3E%3Crect x='36' y='36' width='18' height='18' rx='4' fill='%2322c55e'/%3E%3C/svg%3E">
+  <link rel="manifest" href="./manifest.json">
+  <title>BoardQR - 棚卸スキャン</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --header: #0f172a;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --success: #16a34a;
+      --success-dark: #15803d;
+      --warning: #d97706;
+      --warning-bg: #fef3c7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --radius: 14px;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", Meiryo, sans-serif;
+      line-height: 1.4;
+      touch-action: manipulation;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      touch-action: manipulation;
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--header);
+      color: #fff;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      background: #1e293b;
+      color: #38bdf8;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .header-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .status-pill {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.1);
+      color: #f8fafc;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .status-pill.ok {
+      background: rgba(22, 163, 74, 0.25);
+      border-color: #4ade80;
+      color: #bbf7d0;
+    }
+
+    .status-pill.warn {
+      background: rgba(217, 119, 6, 0.35);
+      border-color: #fbbf24;
+      color: #fef08a;
+    }
+
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 36px;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 10px 10px 80px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      padding: 12px;
+    }
+
+    /* Utility & Master Bar */
+    .master-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.88rem;
+      min-height: 44px;
+      padding: 8px 10px;
+      cursor: pointer;
+      transition: transform 0.06s ease, background 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary-dark);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-dark);
+    }
+
+    .btn-success {
+      background: var(--success);
+      border-color: var(--success-dark);
+      color: #fff;
+    }
+
+    .btn-success:hover:not(:disabled) {
+      background: var(--success-dark);
+    }
+
+    .btn-warning {
+      background: #fffbeb;
+      border-color: #f59e0b;
+      color: #92400e;
+    }
+
+    .btn-danger {
+      background: var(--danger-bg);
+      border-color: #fca5a5;
+      color: #991b1b;
+    }
+
+    .btn-dark {
+      background: #1e293b;
+      border-color: #0f172a;
+      color: #fff;
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: 4px 10px;
+      font-size: 0.8rem;
+      border-radius: 9px;
+    }
+
+    /* Top Scanned Item Hero Card */
+    .hero-card {
+      border-left: 6px solid #94a3b8;
+      background: #fff;
+    }
+
+    .hero-card.state-linked {
+      border-left-color: var(--success);
+      background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 42%);
+    }
+
+    .hero-card.state-unregistered {
+      border-left-color: var(--warning);
+      background: linear-gradient(180deg, #fffbeb 0%, #ffffff 45%);
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .code-badge-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .code-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .code-value {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 1.25rem;
+      font-weight: 800;
+      background: #0f172a;
+      color: #38bdf8;
+      padding: 3px 10px;
+      border-radius: 8px;
+      letter-spacing: 0.04em;
+    }
+
+    .code-value.empty {
+      background: #e2e8f0;
+      color: #64748b;
+      font-size: 1rem;
+    }
+
+    .state-tag {
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .state-tag.linked {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .state-tag.unregistered {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .state-tag.idle {
+      background: #e2e8f0;
+      color: #475569;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px 12px;
+      align-items: center;
+    }
+
+    .hero-variety {
+      font-size: 1.85rem;
+      font-weight: 900;
+      line-height: 1.15;
+      color: #0f172a;
+      word-break: break-word;
+    }
+
+    .hero-detail {
+      font-size: 1.28rem;
+      font-weight: 800;
+      color: #1e293b;
+      margin-top: 2px;
+      word-break: break-word;
+    }
+
+    .hero-pack-box {
+      background: #e0f2fe;
+      border: 2px solid #7dd3fc;
+      border-radius: 12px;
+      padding: 8px 12px;
+      text-align: center;
+      min-width: 96px;
+      cursor: pointer;
+    }
+
+    .hero-pack-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #0369a1;
+    }
+
+    .hero-pack-val {
+      font-size: 1.6rem;
+      font-weight: 900;
+      color: #0c4a6e;
+      line-height: 1.1;
+    }
+
+    .hero-pack-unit {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #0369a1;
+    }
+
+    .hero-idle-msg {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 6px 0 2px;
+    }
+
+    /* Box Input Card */
+    .section-title {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      margin: 0 0 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .preset-btn {
+      min-height: 56px;
+      border-radius: 12px;
+      border: 2px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f172a;
+      font-size: 1.45rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    .preset-btn span {
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: #64748b;
+      margin-top: 2px;
+    }
+
+    .preset-btn.active {
+      background: #0284c7;
+      border-color: #0369a1;
+      color: #fff;
+    }
+
+    .preset-btn.active span {
+      color: #e0f2fe;
+    }
+
+    .box-display-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+    }
+
+    .box-num-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .box-num-val {
+      font-size: 2rem;
+      font-weight: 900;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      min-width: 48px;
+      color: #0f172a;
+    }
+
+    .box-num-val.empty {
+      color: #94a3b8;
+    }
+
+    .box-total-preview {
+      text-align: right;
+    }
+
+    .box-total-preview .lbl {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .box-total-preview .val {
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: #0369a1;
+    }
+
+    .tenkey-toggle-wrap {
+      margin-bottom: 10px;
+    }
+
+    .tenkey-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .tk-btn {
+      min-height: 48px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #0f172a;
+      cursor: pointer;
+    }
+
+    .tk-btn:active {
+      background: #e2e8f0;
+    }
+
+    .tk-btn.muted {
+      background: #f1f5f9;
+      color: #475569;
+      font-size: 1rem;
+    }
+
+    .register-actions {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .btn-register-main {
+      min-height: 58px;
+      font-size: 1.15rem;
+      font-weight: 900;
+      border-radius: 14px;
+    }
+
+    .btn-register-repeat {
+      min-height: 48px;
+      font-size: 0.98rem;
+      font-weight: 800;
+      background: #eff6ff;
+      border: 2px solid #60a5fa;
+      color: #1d4ed8;
+    }
+
+    /* Camera & Manual Input Card */
+    .camera-controls {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .camera-viewport {
+      position: relative;
+      width: 100%;
+      background: #0f172a;
+      border-radius: 12px;
+      overflow: hidden;
+      min-height: 190px;
+      max-height: 280px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 8px;
+    }
+
+    .camera-viewport video {
+      width: 100%;
+      height: 100%;
+      max-height: 280px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .camera-placeholder {
+      color: #cbd5e1;
+      text-align: center;
+      padding: 20px;
+      font-size: 0.9rem;
+    }
+
+    .scan-reticle {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .scan-frame {
+      width: 72%;
+      max-width: 280px;
+      height: 120px;
+      border: 2px solid rgba(56, 189, 248, 0.85);
+      border-radius: 12px;
+      box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.35);
+      position: relative;
+    }
+
+    .scan-line {
+      position: absolute;
+      left: 6px;
+      right: 6px;
+      top: 50%;
+      height: 2px;
+      background: rgba(34, 197, 94, 0.85);
+      box-shadow: 0 0 8px #22c55e;
+    }
+
+    .scan-mode-badge {
+      position: absolute;
+      left: 8px;
+      bottom: 8px;
+      background: rgba(15, 23, 42, 0.78);
+      color: #e2e8f0;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .manual-row {
+      display: flex;
+      gap: 6px;
+      position: relative;
+    }
+
+    .text-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 8px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 1rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .text-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.16);
+    }
+
+    .autocomplete-list {
+      margin-top: 6px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      max-height: 180px;
+      overflow-y: auto;
+      display: none;
+    }
+
+    .autocomplete-item {
+      padding: 9px 12px;
+      border-bottom: 1px solid #f1f5f9;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+    }
+
+    .autocomplete-item:last-child {
+      border-bottom: none;
+    }
+
+    .autocomplete-item:active {
+      background: #e0f2fe;
+    }
+
+    /* Export & Cumulative Log */
+    .export-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .export-grid .full-span {
+      grid-column: 1 / -1;
+    }
+
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px;
+      border-radius: 12px;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .summary-strip .k {
+      font-size: 0.7rem;
+      color: #94a3b8;
+      font-weight: 700;
+    }
+
+    .summary-strip .v {
+      font-size: 1.2rem;
+      font-weight: 900;
+      color: #38bdf8;
+    }
+
+    .log-actions-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .log-item {
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 9px 10px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .log-item.unregistered {
+      border-left: 5px solid var(--warning);
+      background: #fffdf5;
+    }
+
+    .log-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .log-item-title {
+      font-weight: 800;
+      font-size: 0.96rem;
+    }
+
+    .log-item-meta {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .log-item-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .log-qty-pill {
+      background: #f1f5f9;
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 0.88rem;
+    }
+
+    .log-item-btns {
+      display: flex;
+      gap: 5px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.65);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 760px;
+      max-height: 92vh;
+      background: #fff;
+      border-radius: 18px 18px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    @media (min-width: 640px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 16px;
+      }
+      .modal-sheet {
+        border-radius: 18px;
+        max-height: 88vh;
+      }
+    }
+
+    .modal-header {
+      padding: 12px 14px;
+      background: #0f172a;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .modal-title {
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .modal-body {
+      padding: 12px 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .modal-footer {
+      padding: 10px 14px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-alt);
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chip-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      min-height: 38px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--primary);
+      border-color: var(--primary-dark);
+      color: #fff;
+    }
+
+    .master-pick-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 6px;
+      max-height: 230px;
+      overflow-y: auto;
+      padding: 2px;
+    }
+
+    .pick-item {
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 9px;
+      background: #fff;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .pick-item.selected {
+      border-color: var(--primary);
+      background: #e0f2fe;
+      box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.2);
+    }
+
+    .pick-cat {
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: #0369a1;
+    }
+
+    .pick-thick {
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .pick-spec {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .pack-edit-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .pack-input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pack-input {
+      width: 110px;
+      min-height: 44px;
+      text-align: center;
+      font-size: 1.25rem;
+      font-weight: 900;
+      border: 2px solid var(--primary);
+      border-radius: 10px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      z-index: 90;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      max-width: 92vw;
+      text-align: center;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast.success { background: #15803d; }
+    .toast.warn { background: #b45309; }
+    .toast.error { background: #b91c1c; }
+
+    .hidden { display: none !important; }
+    .muted-note { font-size: 0.78rem; color: var(--text-muted); }
+    .alert-box {
+      background: var(--warning-bg);
+      border: 1px solid #f59e0b;
+      color: #92400e;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-title">BoardQR</span>
+      <span class="brand-sub">オフライン棚卸</span>
+    </div>
+    <div class="header-badges">
+      <button type="button" id="masterStatusPill" class="status-pill warn">マスター未読込</button>
+      <button type="button" id="linkedStatusPill" class="status-pill">紐づけ: 0件</button>
+      <button type="button" id="soundToggleBtn" class="icon-btn" title="ビープ音切替">🔊 音ON</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Master & Search Quick Bar -->
+    <section class="master-bar">
+      <button type="button" id="loadMasterBtn" class="btn btn-dark">📂 マスター読込</button>
+      <button type="button" id="reloadLinkedBtn" class="btn">🔗 紐づけ再読込</button>
+      <button type="button" id="openSearchModalBtn" class="btn">🔍 コード検索</button>
+    </section>
+    <input type="file" id="masterFileInput" accept=".csv,text/csv" class="hidden">
+    <input type="file" id="linkedFileInput" accept=".csv,text/csv" class="hidden">
+    <input type="file" id="photoScanInput" accept="image/*" capture="environment" class="hidden">
+
+    <!-- Top Scanned Item Hero Display -->
+    <section id="heroCard" class="card hero-card">
+      <div class="hero-top">
+        <div class="code-badge-wrap">
+          <span class="code-label">専用部品CD</span>
+          <span id="heroCode" class="code-value empty">未スキャン</span>
+          <span id="heroStateTag" class="state-tag idle">待機中</span>
+        </div>
+        <button type="button" id="editLinkBtn" class="btn btn-sm hidden">品種紐づけ / 修正</button>
+      </div>
+
+      <div id="heroDetails" class="hero-grid hidden">
+        <div>
+          <div id="heroVariety" class="hero-variety">-</div>
+          <div id="heroDetail" class="hero-detail">-</div>
+        </div>
+        <div id="heroPackBox" class="hero-pack-box" title="タップして入数を仮変更または紐づけ修正">
+          <div class="hero-pack-label">入数</div>
+          <div id="heroPackQty" class="hero-pack-val">0</div>
+          <div id="heroPackUnit" class="hero-pack-unit">枚/箱</div>
+        </div>
+      </div>
+
+      <div id="heroIdleMsg" class="hero-idle-msg">
+        下のカメラでQR・バーコードを読み取るか、専用部品CDを手入力してください。
+      </div>
+    </section>
+
+    <!-- Camera & Manual Input Card -->
+    <section class="card">
+      <div class="section-title">
+        <span>📷 スキャン・コード入力</span>
+        <span id="detectorCapabilityText" class="muted-note">確認中...</span>
+      </div>
+
+      <div class="camera-controls">
+        <button type="button" id="toggleCameraBtn" class="btn btn-primary" style="flex:1;">📷 カメラ起動</button>
+        <button type="button" id="torchBtn" class="btn hidden">🔦 ライト</button>
+        <button type="button" id="photoScanBtn" class="btn">📸 写真で読取</button>
+      </div>
+
+      <div id="cameraViewport" class="camera-viewport">
+        <video id="cameraVideo" playsinline muted class="hidden"></video>
+        <div id="cameraPlaceholder" class="camera-placeholder">
+          「📷 カメラ起動」を押すとスキャンを開始します<br>
+          <small>QRコード優先 / 非検出時はCODE39バーコードを自動読取</small>
+        </div>
+        <div id="scanReticle" class="scan-reticle hidden">
+          <div class="scan-frame">
+            <div class="scan-line"></div>
+          </div>
+        </div>
+        <div id="scanModeBadge" class="scan-mode-badge hidden">QR優先スキャン中</div>
+      </div>
+
+      <div class="manual-row">
+        <input type="text" id="manualCodeInput" class="text-input" placeholder="専用部品CDを手入力 / 検索 (例: 52Q3174101)" autocomplete="off" autocapitalize="characters">
+        <button type="button" id="manualSubmitBtn" class="btn btn-dark" style="min-width:76px;">照合</button>
+      </div>
+      <div id="manualAutocomplete" class="autocomplete-list"></div>
+    </section>
+
+    <!-- Box Count & Registration Card -->
+    <section class="card">
+      <div class="section-title">
+        <span>📦 箱数入力・登録</span>
+        <button type="button" id="toggleTenkeyBtn" class="btn btn-sm">🔢 テンキー表示/非表示</button>
+      </div>
+
+      <div class="preset-grid" id="presetGrid">
+        <button type="button" class="preset-btn" data-val="1">1<span>箱</span></button>
+        <button type="button" class="preset-btn" data-val="2">2<span>箱</span></button>
+        <button type="button" class="preset-btn" data-val="3">3<span>箱</span></button>
+        <button type="button" class="preset-btn" data-val="4">4<span>箱</span></button>
+        <button type="button" class="preset-btn" data-val="5">5<span>箱</span></button>
+        <button type="button" class="preset-btn" data-val="6">6<span>箱</span></button>
+      </div>
+
+      <div class="box-display-row">
+        <div class="box-num-wrap">
+          <span class="muted-note" style="font-weight:800;">入力箱数:</span>
+          <span id="boxCountDisplay" class="box-num-val empty">-</span>
+          <span style="font-weight:800;">箱</span>
+        </div>
+        <div class="box-total-preview">
+          <div class="lbl">計算合計枚数</div>
+          <div id="totalSheetPreview" class="val">0 枚</div>
+        </div>
+      </div>
+
+      <div id="tenkeyPanel" class="tenkey-toggle-wrap">
+        <div class="tenkey-grid">
+          <button type="button" class="tk-btn" data-tk="7">7</button>
+          <button type="button" class="tk-btn" data-tk="8">8</button>
+          <button type="button" class="tk-btn" data-tk="9">9</button>
+          <button type="button" class="tk-btn muted" data-tk="back">⌫</button>
+          <button type="button" class="tk-btn" data-tk="4">4</button>
+          <button type="button" class="tk-btn" data-tk="5">5</button>
+          <button type="button" class="tk-btn" data-tk="6">6</button>
+          <button type="button" class="tk-btn muted" data-tk="clear">C</button>
+          <button type="button" class="tk-btn" data-tk="1">1</button>
+          <button type="button" class="tk-btn" data-tk="2">2</button>
+          <button type="button" class="tk-btn" data-tk="3">3</button>
+          <button type="button" class="tk-btn muted" data-tk="0">0</button>
+        </div>
+      </div>
+
+      <div class="register-actions">
+        <button type="button" id="registerBtn" class="btn btn-success btn-register-main" disabled>✓ 登録して次のパレットへ</button>
+        <button type="button" id="registerRepeatBtn" class="btn btn-register-repeat" disabled>↻ 前回と同じ箱数で登録 (未記録)</button>
+      </div>
+    </section>
+
+    <!-- Export & Cumulative Log Card -->
+    <section class="card">
+      <div class="section-title">
+        <span>📊 棚卸データ出力・累積一覧</span>
+        <button type="button" id="clearLogsBtn" class="btn btn-sm btn-danger">全ログ消去</button>
+      </div>
+
+      <div class="export-grid">
+        <button type="button" id="exportRawCsvBtn" class="btn btn-primary">📥 生ログCSV</button>
+        <button type="button" id="exportSummaryCsvBtn" class="btn btn-primary">📊 品種別集計CSV</button>
+        <button type="button" id="exportLinkedCsvBtn" class="btn btn-warning full-span">💾 紐づけ済みマスターCSVを出力</button>
+      </div>
+
+      <div class="summary-strip">
+        <div>
+          <div class="k">パレット数</div>
+          <div id="sumPallets" class="v">0</div>
+        </div>
+        <div>
+          <div class="k">総箱数</div>
+          <div id="sumBoxes" class="v">0</div>
+        </div>
+        <div>
+          <div class="k">総枚数</div>
+          <div id="sumSheets" class="v">0</div>
+        </div>
+      </div>
+
+      <div class="log-actions-bar">
+        <span id="logCountInfo" class="muted-note" style="font-weight:700;">登録履歴: 0件</span>
+        <button type="button" id="undoLastBtn" class="btn btn-sm btn-danger" disabled>↩ 直前の取り消し</button>
+      </div>
+
+      <div id="logList" class="log-list">
+        <div class="muted-note" style="text-align:center; padding:16px 0;">まだ登録データはありません。</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal 1: Link Code to Master Product -->
+  <div id="linkModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div class="modal-title">品種を紐づける: <span id="linkModalCode" style="color:#38bdf8;font-family:monospace;"></span></div>
+        <button type="button" id="closeLinkModalBtn" class="icon-btn">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="linkNoMasterAlert" class="alert-box hidden">
+          <span>マスターCSV（325件）が未読込です。</span>
+          <button type="button" id="linkLoadMasterBtn" class="btn btn-sm btn-dark">📂 マスター読込</button>
+        </div>
+
+        <div>
+          <div class="section-title" style="margin-bottom:4px;">1. グレード絞り込み</div>
+          <div id="gradeFilterChips" class="chip-row"></div>
+        </div>
+
+        <div>
+          <div class="section-title" style="margin-bottom:4px;">カテゴリ / キーワード検索</div>
+          <div id="catFilterChips" class="chip-row" style="margin-bottom:6px;"></div>
+          <input type="text" id="masterPickSearch" class="text-input" placeholder="厚み・仕様で絞り込み (例: 25t, ミミツキ)">
+        </div>
+
+        <div>
+          <div class="section-title" style="margin-bottom:4px;">
+            <span>2. 厚み・仕様をタップして選択</span>
+            <span id="pickResultCount" class="muted-note">0件</span>
+          </div>
+          <div id="masterPickList" class="master-pick-list"></div>
+        </div>
+
+        <div class="pack-edit-box">
+          <div class="section-title" style="margin-bottom:0;">3. 入数・詳細の入力 / 修正</div>
+          <div class="pack-input-row">
+            <label for="linkPackInput" style="font-weight:800;">入数:</label>
+            <button type="button" id="linkPackMinus" class="btn btn-sm">-1</button>
+            <input type="number" id="linkPackInput" class="pack-input" min="0" max="9999" inputmode="numeric" value="1">
+            <button type="button" id="linkPackPlus" class="btn btn-sm">+1</button>
+            <span style="font-weight:700;">枚/箱</span>
+          </div>
+          <div class="chip-row" id="packQuickChips">
+            <button type="button" class="chip" data-pack="1">1枚</button>
+            <button type="button" class="chip" data-pack="2">2枚</button>
+            <button type="button" class="chip" data-pack="4">4枚</button>
+            <button type="button" class="chip" data-pack="5">5枚</button>
+            <button type="button" class="chip" data-pack="6">6枚</button>
+            <button type="button" class="chip" data-pack="8">8枚</button>
+            <button type="button" class="chip" data-pack="10">10枚</button>
+            <button type="button" class="chip" data-pack="12">12枚</button>
+            <button type="button" class="chip" data-pack="20">20枚</button>
+          </div>
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px;">
+            <input type="text" id="linkVarietyInput" class="text-input" placeholder="品種 (例: 1500P)">
+            <input type="text" id="linkDetailInput" class="text-input" placeholder="詳細 (例: 通常 25t)">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="saveLinkBtn" class="btn btn-success" style="flex:2; min-height:48px;">✓ この品種で紐づけて選択</button>
+        <button type="button" id="skipLinkBtn" class="btn btn-warning" style="flex:1; min-height:48px;">未登録で進む</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: Edit Box Count -->
+  <div id="editBoxModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div class="modal-title">箱数の修正</div>
+        <button type="button" id="closeEditBoxBtn" class="icon-btn">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="editBoxTargetInfo" style="font-weight:800; font-size:0.95rem;"></div>
+        <div class="preset-grid" id="editBoxPresetGrid">
+          <button type="button" class="preset-btn" data-eb="1">1<span>箱</span></button>
+          <button type="button" class="preset-btn" data-eb="2">2<span>箱</span></button>
+          <button type="button" class="preset-btn" data-eb="3">3<span>箱</span></button>
+          <button type="button" class="preset-btn" data-eb="4">4<span>箱</span></button>
+          <button type="button" class="preset-btn" data-eb="5">5<span>箱</span></button>
+          <button type="button" class="preset-btn" data-eb="6">6<span>箱</span></button>
+        </div>
+        <div class="pack-input-row">
+          <label for="editBoxInput" style="font-weight:800;">箱数:</label>
+          <input type="number" id="editBoxInput" class="pack-input" min="1" max="9999" inputmode="numeric">
+          <span style="font-weight:700;">箱</span>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="saveEditBoxBtn" class="btn btn-primary" style="flex:1; min-height:48px;">✓ 修正を保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Linked Code Search & Manager -->
+  <div id="searchModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div class="modal-title">紐づけ済みコード検索・管理</div>
+        <button type="button" id="closeSearchModalBtn" class="icon-btn">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="text" id="linkedSearchInput" class="text-input" placeholder="専用部品CD・品種・詳細で検索...">
+        <div id="linkedSearchCount" class="muted-note"></div>
+        <div id="linkedSearchList" class="log-list" style="max-height:52vh; overflow-y:auto;"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="clearLinkedBtn" class="btn btn-danger btn-sm">紐づけ全消去</button>
+        <button type="button" id="closeSearchFooterBtn" class="btn" style="margin-left:auto;">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <canvas id="scanCanvas" class="hidden"></canvas>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ============================================================
+      // Storage Keys & State
+      // ============================================================
+      const STORAGE_KEYS = {
+        PRODUCT_MASTER: 'boardqr_product_master_v1',
+        LINKED_MASTER: 'boardqr_linked_master_v1',
+        LOGS: 'boardqr_logs_v1',
+        LAST_BOX: 'boardqr_last_box_v1',
+        SETTINGS: 'boardqr_settings_v1'
+      };
+
+      const state = {
+        productMaster: [],       // [{ sortOrder, specGroup, category, thickness, unit, isActive, note, defaultPack }]
+        masterMeta: null,        // { fileName, loadedAt, count }
+        linkedMap: {},           // { [code]: { code, variety, detail, packQty, specGroup, category, thickness, unit, updatedAt } }
+        logs: [],                // [{ id, timestamp, code, variety, detail, packQty, boxCount, totalQty, unregistered }]
+        lastBoxCount: null,
+        settings: { soundEnabled: true },
+
+        // Active scan/selection state
+        currentCode: '',
+        currentItem: null,       // null or { code, variety, detail, packQty, specGroup, category, thickness, unit, unregistered }
+        boxCountStr: '',
+        replaceNextDigit: false,
+
+        // Camera state
+        stream: null,
+        scanning: false,
+        cameraUsed: false,
+        scanTimer: null,
+        torchOn: false,
+        qrDetector: null,
+        c39Detector: null,
+        hasBarcodeDetector: false,
+        supportsQrNative: false,
+        supportsC39Native: false,
+        lastScannedCode: '',
+        lastScannedAt: 0,
+        c39Candidate: '',
+        c39CandidateHits: 0,
+
+        // Modal states
+        linkingCode: '',
+        linkingLogId: null,      // if linking retroactively from a log row
+        selectedGrade: 'ALL',
+        selectedCategory: 'ALL',
+        selectedMasterIdx: -1,
+        editingLogId: null
+      };
+
+      // ============================================================
+      // DOM References
+      // ============================================================
+      const el = {
+        masterStatusPill: document.getElementById('masterStatusPill'),
+        linkedStatusPill: document.getElementById('linkedStatusPill'),
+        soundToggleBtn: document.getElementById('soundToggleBtn'),
+        loadMasterBtn: document.getElementById('loadMasterBtn'),
+        reloadLinkedBtn: document.getElementById('reloadLinkedBtn'),
+        openSearchModalBtn: document.getElementById('openSearchModalBtn'),
+        masterFileInput: document.getElementById('masterFileInput'),
+        linkedFileInput: document.getElementById('linkedFileInput'),
+        photoScanInput: document.getElementById('photoScanInput'),
+
+        heroCard: document.getElementById('heroCard'),
+        heroCode: document.getElementById('heroCode'),
+        heroStateTag: document.getElementById('heroStateTag'),
+        editLinkBtn: document.getElementById('editLinkBtn'),
+        heroDetails: document.getElementById('heroDetails'),
+        heroVariety: document.getElementById('heroVariety'),
+        heroDetail: document.getElementById('heroDetail'),
+        heroPackBox: document.getElementById('heroPackBox'),
+        heroPackQty: document.getElementById('heroPackQty'),
+        heroPackUnit: document.getElementById('heroPackUnit'),
+        heroIdleMsg: document.getElementById('heroIdleMsg'),
+
+        detectorCapabilityText: document.getElementById('detectorCapabilityText'),
+        toggleCameraBtn: document.getElementById('toggleCameraBtn'),
+        torchBtn: document.getElementById('torchBtn'),
+        photoScanBtn: document.getElementById('photoScanBtn'),
+        cameraVideo: document.getElementById('cameraVideo'),
+        cameraPlaceholder: document.getElementById('cameraPlaceholder'),
+        scanReticle: document.getElementById('scanReticle'),
+        scanModeBadge: document.getElementById('scanModeBadge'),
+        scanCanvas: document.getElementById('scanCanvas'),
+
+        manualCodeInput: document.getElementById('manualCodeInput'),
+        manualSubmitBtn: document.getElementById('manualSubmitBtn'),
+        manualAutocomplete: document.getElementById('manualAutocomplete'),
+
+        presetGrid: document.getElementById('presetGrid'),
+        boxCountDisplay: document.getElementById('boxCountDisplay'),
+        totalSheetPreview: document.getElementById('totalSheetPreview'),
+        toggleTenkeyBtn: document.getElementById('toggleTenkeyBtn'),
+        tenkeyPanel: document.getElementById('tenkeyPanel'),
+        registerBtn: document.getElementById('registerBtn'),
+        registerRepeatBtn: document.getElementById('registerRepeatBtn'),
+
+        exportRawCsvBtn: document.getElementById('exportRawCsvBtn'),
+        exportSummaryCsvBtn: document.getElementById('exportSummaryCsvBtn'),
+        exportLinkedCsvBtn: document.getElementById('exportLinkedCsvBtn'),
+        clearLogsBtn: document.getElementById('clearLogsBtn'),
+        sumPallets: document.getElementById('sumPallets'),
+        sumBoxes: document.getElementById('sumBoxes'),
+        sumSheets: document.getElementById('sumSheets'),
+        logCountInfo: document.getElementById('logCountInfo'),
+        undoLastBtn: document.getElementById('undoLastBtn'),
+        logList: document.getElementById('logList'),
+
+        linkModal: document.getElementById('linkModal'),
+        linkModalCode: document.getElementById('linkModalCode'),
+        closeLinkModalBtn: document.getElementById('closeLinkModalBtn'),
+        linkNoMasterAlert: document.getElementById('linkNoMasterAlert'),
+        linkLoadMasterBtn: document.getElementById('linkLoadMasterBtn'),
+        gradeFilterChips: document.getElementById('gradeFilterChips'),
+        catFilterChips: document.getElementById('catFilterChips'),
+        masterPickSearch: document.getElementById('masterPickSearch'),
+        pickResultCount: document.getElementById('pickResultCount'),
+        masterPickList: document.getElementById('masterPickList'),
+        linkPackMinus: document.getElementById('linkPackMinus'),
+        linkPackInput: document.getElementById('linkPackInput'),
+        linkPackPlus: document.getElementById('linkPackPlus'),
+        packQuickChips: document.getElementById('packQuickChips'),
+        linkVarietyInput: document.getElementById('linkVarietyInput'),
+        linkDetailInput: document.getElementById('linkDetailInput'),
+        saveLinkBtn: document.getElementById('saveLinkBtn'),
+        skipLinkBtn: document.getElementById('skipLinkBtn'),
+
+        editBoxModal: document.getElementById('editBoxModal'),
+        closeEditBoxBtn: document.getElementById('closeEditBoxBtn'),
+        editBoxTargetInfo: document.getElementById('editBoxTargetInfo'),
+        editBoxPresetGrid: document.getElementById('editBoxPresetGrid'),
+        editBoxInput: document.getElementById('editBoxInput'),
+        saveEditBoxBtn: document.getElementById('saveEditBoxBtn'),
+
+        searchModal: document.getElementById('searchModal'),
+        closeSearchModalBtn: document.getElementById('closeSearchModalBtn'),
+        closeSearchFooterBtn: document.getElementById('closeSearchFooterBtn'),
+        linkedSearchInput: document.getElementById('linkedSearchInput'),
+        linkedSearchCount: document.getElementById('linkedSearchCount'),
+        linkedSearchList: document.getElementById('linkedSearchList'),
+        clearLinkedBtn: document.getElementById('clearLinkedBtn'),
+
+        toast: document.getElementById('toast')
+      };
+
+      // ============================================================
+      // Utilities: Toast, Beep, Formatting, Normalization
+      // ============================================================
+      let toastTimer = null;
+      function showToast(msg, type = 'info') {
+        el.toast.textContent = msg;
+        el.toast.className = 'toast show ' + (type === 'success' ? 'success' : type === 'warn' ? 'warn' : type === 'error' ? 'error' : '');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.toast.classList.remove('show');
+        }, 2600);
+      }
+
+      let audioCtx = null;
+      function playBeep(freq = 1320, durationMs = 90) {
+        if (!state.settings.soundEnabled) return;
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          if (!audioCtx) audioCtx = new Ctx();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          gain.gain.setValueAtTime(0.16, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + durationMs / 1000);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + durationMs / 1000);
+        } catch (_) {}
+      }
+
+      function vibrate(ms = 70) {
+        if (navigator.vibrate) {
+          try { navigator.vibrate(ms); } catch (_) {}
+        }
+      }
+
+      function normalizeCode(raw) {
+        if (raw == null) return '';
+        let s = String(raw).trim();
+        // Full-width ASCII to half-width
+        s = s.replace(/[！-～]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0));
+        s = s.replace(/[\r\n\t\s]+/g, '');
+        // Strip CODE39 start/stop asterisks if present
+        if (s.length >= 2 && s.startsWith('*') && s.endsWith('*')) {
+          s = s.slice(1, -1);
+        }
+        return s.toUpperCase();
+      }
+
+      function formatDateTime(ts) {
+        const d = new Date(ts);
+        const p = (n) => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+      }
+
+      function formatFileTimestamp() {
+        const d = new Date();
+        const p = (n) => String(n).padStart(2, '0');
+        return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function extractPackFromText(text) {
+        const m = String(text || '').match(/(\d+)\s*枚入/);
+        if (m) {
+          const n = parseInt(m[1], 10);
+          if (n > 0) return n;
+        }
+        return 1;
+      }
+
+      function buildDetailString(category, thickness) {
+        const cat = String(category || '').trim();
+        const thick = String(thickness || '').trim();
+        if (!cat) return thick;
+        if (!thick) return cat;
+        if (cat === '通常') return `通常 ${thick}`;
+        if (thick.includes(cat)) return thick;
+        return `${cat} ${thick}`;
+      }
+
+      // ============================================================
+      // LocalStorage Persistence
+      // ============================================================
+      function saveToStorage() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.PRODUCT_MASTER, JSON.stringify({
+            meta: state.masterMeta,
+            rows: state.productMaster
+          }));
+          localStorage.setItem(STORAGE_KEYS.LINKED_MASTER, JSON.stringify(state.linkedMap));
+          localStorage.setItem(STORAGE_KEYS.LOGS, JSON.stringify(state.logs));
+          if (state.lastBoxCount != null) {
+            localStorage.setItem(STORAGE_KEYS.LAST_BOX, String(state.lastBoxCount));
+          } else {
+            localStorage.removeItem(STORAGE_KEYS.LAST_BOX);
+          }
+          localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(state.settings));
+        } catch (err) {
+          showToast('保存容量エラー: localStorageを確認してください', 'error');
+        }
+      }
+
+      function loadFromStorage() {
+        try {
+          const pmRaw = localStorage.getItem(STORAGE_KEYS.PRODUCT_MASTER);
+          if (pmRaw) {
+            const pm = JSON.parse(pmRaw);
+            if (Array.isArray(pm.rows)) {
+              state.productMaster = pm.rows;
+              state.masterMeta = pm.meta || { fileName: '保存済マスター', count: pm.rows.length };
+            }
+          }
+          const lmRaw = localStorage.getItem(STORAGE_KEYS.LINKED_MASTER);
+          if (lmRaw) {
+            const lm = JSON.parse(lmRaw);
+            if (lm && typeof lm === 'object') state.linkedMap = lm;
+          }
+          const logsRaw = localStorage.getItem(STORAGE_KEYS.LOGS);
+          if (logsRaw) {
+            const logs = JSON.parse(logsRaw);
+            if (Array.isArray(logs)) state.logs = logs;
+          }
+          const lastBoxRaw = localStorage.getItem(STORAGE_KEYS.LAST_BOX);
+          if (lastBoxRaw) {
+            const n = parseInt(lastBoxRaw, 10);
+            if (n > 0) state.lastBoxCount = n;
+          }
+          const setRaw = localStorage.getItem(STORAGE_KEYS.SETTINGS);
+          if (setRaw) {
+            const s = JSON.parse(setRaw);
+            if (typeof s.soundEnabled === 'boolean') state.settings.soundEnabled = s.soundEnabled;
+          }
+        } catch (_) {}
+      }
+
+      // ============================================================
+      // CSV Parsing & Export (UTF-8 BOM + Shift_JIS Decode Fallback)
+      // ============================================================
+      function parseCsvText(text) {
+        const clean = text.replace(/^\uFEFF/, '');
+        const rows = [];
+        let row = [];
+        let field = '';
+        let inQuotes = false;
+
+        for (let i = 0; i < clean.length; i++) {
+          const ch = clean[i];
+          if (inQuotes) {
+            if (ch === '"') {
+              if (clean[i + 1] === '"') {
+                field += '"';
+                i++;
+              } else {
+                inQuotes = false;
+              }
+            } else {
+              field += ch;
+            }
+          } else {
+            if (ch === '"') {
+              inQuotes = true;
+            } else if (ch === ',') {
+              row.push(field);
+              field = '';
+            } else if (ch === '\r') {
+              if (clean[i + 1] === '\n') i++;
+              row.push(field);
+              rows.push(row);
+              row = [];
+              field = '';
+            } else if (ch === '\n') {
+              row.push(field);
+              rows.push(row);
+              row = [];
+              field = '';
+            } else {
+              field += ch;
+            }
+          }
+        }
+        if (field.length > 0 || row.length > 0) {
+          row.push(field);
+          rows.push(row);
+        }
+        return rows.filter((r) => r.some((cell) => String(cell).trim() !== ''));
+      }
+
+      async function readFileSmartText(file) {
+        const buf = await file.arrayBuffer();
+        try {
+          return new TextDecoder('utf-8', { fatal: true }).decode(buf);
+        } catch (_) {
+          try {
+            return new TextDecoder('shift_jis').decode(buf);
+          } catch (__) {
+            return new TextDecoder('utf-8').decode(buf);
+          }
+        }
+      }
+
+      function normalizeHeaderName(h) {
+        return String(h || '')
+          .replace(/^\uFEFF/, '')
+          .trim()
+          .toLowerCase()
+          .replace(/[\s　_・\-()（）]/g, '');
+      }
+
+      function buildHeaderIndexMap(headers) {
+        const map = {};
+        headers.forEach((h, idx) => {
+          map[normalizeHeaderName(h)] = idx;
+        });
+        return map;
+      }
+
+      function pickCol(row, idxMap, candidates) {
+        for (const c of candidates) {
+          const key = normalizeHeaderName(c);
+          if (key in idxMap) {
+            return String(row[idxMap[key]] ?? '').trim();
+          }
+        }
+        return '';
+      }
+
+      function importProductMasterCsv(text, fileName) {
+        const rows = parseCsvText(text);
+        if (rows.length < 2) {
+          throw new Error('CSVに行データがありません');
+        }
+        const headers = rows[0];
+        const idxMap = buildHeaderIndexMap(headers);
+
+        const parsedMaster = [];
+        let linkedImported = 0;
+
+        for (let i = 1; i < rows.length; i++) {
+          const r = rows[i];
+          const sortOrderStr = pickCol(r, idxMap, ['sort_order', '並順', 'no', 'seq']);
+          const specGroup = pickCol(r, idxMap, ['spec_group', 'グレード', '品種', 'grade']);
+          let category = pickCol(r, idxMap, ['category', 'カテゴリ', '区分']);
+          let thickness = pickCol(r, idxMap, ['thickness', '厚み・仕様', '厚み仕様', '仕様']);
+          const thicknessT = pickCol(r, idxMap, ['厚み(T)', '厚みt', '板厚']);
+          const unit = pickCol(r, idxMap, ['unit', '単位']) || '枚';
+          const isActiveStr = pickCol(r, idxMap, ['is_active', '有効']);
+          const note = pickCol(r, idxMap, ['note', '備考']);
+
+          // Support code columns if the loaded CSV happens to include linked codes too
+          const codeRaw = pickCol(r, idxMap, ['専用部品CD', '部品CD', 'code', 'cd', 'qr']);
+          const detailCol = pickCol(r, idxMap, ['詳細', 'detail']);
+          const packCol = pickCol(r, idxMap, ['入数', 'pack_qty', 'packqty']);
+
+          if (!thickness && thicknessT) {
+            thickness = thicknessT;
+          } else if (!category && thickness && thicknessT) {
+            const knownCats = ['通常', 'ミミツキ', '研削品', '表面加工', '研磨', '特殊'];
+            if (knownCats.includes(thickness) || (!/\d/.test(thickness) && /\d/.test(thicknessT))) {
+              category = thickness;
+              thickness = thicknessT;
+            }
+          }
+          if (!category && thickness) {
+            if (thickness.includes('ミミツキ')) category = 'ミミツキ';
+            else if (thickness.includes('研削') || thickness.includes('ケンサク')) category = '研削品';
+            else if (thickness.includes('表面加工')) category = '表面加工';
+            else if (thickness.includes('研磨')) category = '研磨';
+            else if (thickness.includes('試作') || thickness.includes('クラック') || thickness.includes('ソリ')) category = '特殊';
+            else category = '通常';
+          }
+
+          if (isActiveStr === '0' || isActiveStr.toLowerCase() === 'false') {
+            continue;
+          }
+
+          if (specGroup && (thickness || detailCol)) {
+            const thickVal = thickness || detailCol;
+            const defaultPack = packCol ? (parseInt(packCol, 10) || extractPackFromText(thickVal)) : extractPackFromText(thickVal);
+            parsedMaster.push({
+              sortOrder: parseInt(sortOrderStr, 10) || i,
+              specGroup,
+              category: category || '通常',
+              thickness: thickVal,
+              unit,
+              note,
+              defaultPack
+            });
+          }
+
+          if (codeRaw) {
+            const code = normalizeCode(codeRaw);
+            if (code) {
+              const packQty = Math.max(0, parseInt(packCol, 10) || extractPackFromText(thickness || detailCol));
+              const variety = specGroup || pickCol(r, idxMap, ['品種']) || '未設定';
+              const detail = detailCol || buildDetailString(category, thickness);
+              state.linkedMap[code] = {
+                code,
+                variety,
+                detail,
+                packQty,
+                specGroup: specGroup || variety,
+                category: category || '',
+                thickness: thickness || detail,
+                unit: unit || '枚',
+                updatedAt: new Date().toISOString()
+              };
+              linkedImported++;
+            }
+          }
+        }
+
+        if (parsedMaster.length === 0 && linkedImported === 0) {
+          throw new Error('対応する列（spec_group / グレード 等）が見つかりませんでした');
+        }
+
+        if (parsedMaster.length > 0) {
+          state.productMaster = parsedMaster;
+          state.masterMeta = {
+            fileName: fileName || 'master.csv',
+            loadedAt: new Date().toISOString(),
+            count: parsedMaster.length
+          };
+        }
+
+        saveToStorage();
+        renderAll();
+        return { masterCount: parsedMaster.length, linkedCount: linkedImported };
+      }
+
+      function importLinkedMasterCsv(text) {
+        const rows = parseCsvText(text);
+        if (rows.length < 2) {
+          throw new Error('紐づけCSVに行データがありません');
+        }
+        const idxMap = buildHeaderIndexMap(rows[0]);
+        let added = 0;
+        let updated = 0;
+
+        for (let i = 1; i < rows.length; i++) {
+          const r = rows[i];
+          const codeRaw = pickCol(r, idxMap, ['専用部品CD', '部品CD', 'code', 'cd']);
+          const code = normalizeCode(codeRaw);
+          if (!code) continue;
+
+          const variety = pickCol(r, idxMap, ['品種', 'グレード', 'spec_group']) || '未設定';
+          const specGroup = pickCol(r, idxMap, ['グレード', 'spec_group', '品種']) || variety;
+          const category = pickCol(r, idxMap, ['カテゴリ', 'category', '区分']);
+          const thickness = pickCol(r, idxMap, ['厚み・仕様', 'thickness', '厚み']);
+          const detail = pickCol(r, idxMap, ['詳細', 'detail']) || buildDetailString(category, thickness);
+          const packRaw = pickCol(r, idxMap, ['入数', 'pack_qty', 'packqty']);
+          const packQty = packRaw !== '' ? Math.max(0, parseInt(packRaw, 10) || 0) : extractPackFromText(detail);
+          const unit = pickCol(r, idxMap, ['単位', 'unit']) || '枚';
+          const updatedAt = pickCol(r, idxMap, ['更新日時', 'updated_at']) || new Date().toISOString();
+
+          if (state.linkedMap[code]) updated++;
+          else added++;
+
+          state.linkedMap[code] = {
+            code,
+            variety,
+            detail,
+            packQty,
+            specGroup,
+            category,
+            thickness: thickness || detail,
+            unit,
+            updatedAt
+          };
+        }
+
+        if (added === 0 && updated === 0) {
+          throw new Error('「専用部品CD」を含む有効な行が見つかりませんでした');
+        }
+
+        saveToStorage();
+        // Refresh current displayed item if applicable
+        if (state.currentCode && state.linkedMap[state.currentCode]) {
+          selectCode(state.currentCode, { skipPromptModal: true });
+        } else {
+          renderAll();
+        }
+        return { added, updated };
+      }
+
+      function csvEscape(val) {
+        const s = String(val ?? '');
+        if (/[",\r\n]/.test(s)) {
+          return '"' + s.replace(/"/g, '""') + '"';
+        }
+        return s;
+      }
+
+      function downloadBomCsv(filename, headers, rows) {
+        const lines = [headers.map(csvEscape).join(',')];
+        for (const r of rows) {
+          lines.push(r.map(csvEscape).join(','));
+        }
+        const csvContent = '\uFEFF' + lines.join('\r\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      }
+
+      function exportRawLogCsv() {
+        if (state.logs.length === 0) {
+          showToast('出力する登録ログがありません', 'warn');
+          return;
+        }
+        const headers = ['日時', '専用部品CD', '品種', '詳細', '入数', '箱数', '合計枚数'];
+        const rows = state.logs.map((log) => [
+          formatDateTime(log.timestamp),
+          log.code,
+          log.variety,
+          log.detail,
+          log.packQty,
+          log.boxCount,
+          log.totalQty
+        ]);
+        downloadBomCsv(`board_raw_log_${formatFileTimestamp()}.csv`, headers, rows);
+        showToast('生ログCSVをダウンロードしました', 'success');
+      }
+
+      function aggregateLogsForSummary(logs) {
+        const map = new Map();
+        for (const log of logs) {
+          const key = `${log.code}\u0000${log.variety}\u0000${log.detail}`;
+          let entry = map.get(key);
+          if (!entry) {
+            entry = {
+              code: log.code,
+              variety: log.variety,
+              detail: log.detail,
+              palletCount: 0,
+              totalBoxes: 0,
+              totalSheets: 0
+            };
+            map.set(key, entry);
+          }
+          entry.palletCount += 1;
+          entry.totalBoxes += Number(log.boxCount) || 0;
+          entry.totalSheets += Number(log.totalQty) || 0;
+        }
+        return Array.from(map.values()).sort((a, b) => {
+          if (a.variety === '未登録' && b.variety !== '未登録') return 1;
+          if (b.variety === '未登録' && a.variety !== '未登録') return -1;
+          const v = a.variety.localeCompare(b.variety, 'ja');
+          if (v !== 0) return v;
+          const d = a.detail.localeCompare(b.detail, 'ja');
+          if (d !== 0) return d;
+          return a.code.localeCompare(b.code);
+        });
+      }
+
+      function exportSummaryCsv() {
+        if (state.logs.length === 0) {
+          showToast('集計する登録ログがありません', 'warn');
+          return;
+        }
+        const headers = ['専用部品CD', '品種', '詳細', 'パレット数', '総箱数', '総枚数'];
+        const agg = aggregateLogsForSummary(state.logs);
+        const rows = agg.map((item) => [
+          item.code,
+          item.variety,
+          item.detail,
+          item.palletCount,
+          item.totalBoxes,
+          item.totalSheets
+        ]);
+        downloadBomCsv(`board_summary_${formatFileTimestamp()}.csv`, headers, rows);
+        showToast('品種別集計CSVをダウンロードしました', 'success');
+      }
+
+      function exportLinkedMasterCsv() {
+        const list = Object.values(state.linkedMap).sort((a, b) => a.code.localeCompare(b.code));
+        if (list.length === 0) {
+          showToast('紐づけ済みコードがまだありません', 'warn');
+          return;
+        }
+        const headers = ['専用部品CD', '品種', '詳細', '入数', 'グレード', 'カテゴリ', '厚み・仕様', '単位', '更新日時'];
+        const rows = list.map((item) => [
+          item.code,
+          item.variety,
+          item.detail,
+          item.packQty,
+          item.specGroup || item.variety,
+          item.category || '',
+          item.thickness || '',
+          item.unit || '枚',
+          item.updatedAt || ''
+        ]);
+        downloadBomCsv(`board_linked_master_${formatFileTimestamp()}.csv`, headers, rows);
+        showToast(`紐づけ済みマスターCSV (${list.length}件) を出力しました`, 'success');
+      }
+
+      // ============================================================
+      // Pure-JS CODE39 Fallback Decoder (1D Barcode)
+      // ============================================================
+      const CODE39_TABLE = {
+        '000110100': '0', '100100001': '1', '001100001': '2', '101100000': '3', '000110001': '4',
+        '100110000': '5', '001110000': '6', '000100101': '7', '100100100': '8', '001100100': '9',
+        '100001001': 'A', '001001001': 'B', '101001000': 'C', '000011001': 'D', '100011000': 'E',
+        '001011000': 'F', '000001101': 'G', '100001100': 'H', '001001100': 'I', '000011100': 'J',
+        '100000011': 'K', '001000011': 'L', '101000010': 'M', '000010011': 'N', '100010010': 'O',
+        '001010010': 'P', '000000111': 'Q', '100000110': 'R', '001000110': 'S', '000010110': 'T',
+        '110000001': 'U', '011000001': 'V', '111000000': 'W', '010010001': 'X', '110010000': 'Y',
+        '011010000': 'Z', '010000101': '-', '110000100': '.', '011000100': ' ', '010101000': '$',
+        '010100010': '/', '010001010': '+', '000101010': '%', '010010100': '*'
+      };
+
+      function decodeNineRunsToCode39Char(runs9) {
+        if (runs9.length !== 9) return null;
+        // Find top 3 widest vs 6 narrowest
+        const indexed = runs9.map((v, i) => ({ v, i })).sort((a, b) => b.v - a.v);
+        const minWide = indexed[2].v;
+        const maxNarrow = indexed[3].v;
+        if (maxNarrow <= 0 || minWide < maxNarrow * 1.35) return null;
+        const wideThreshold = (minWide + maxNarrow) / 2;
+        let bits = '';
+        for (let i = 0; i < 9; i++) {
+          bits += runs9[i] >= wideThreshold ? '1' : '0';
+        }
+        return CODE39_TABLE[bits] || null;
+      }
+
+      function decodeCode39Scanline(grayLine) {
+        const len = grayLine.length;
+        if (len < 60) return null;
+
+        // Local adaptive threshold using sliding box average
+        const win = 25;
+        const half = 12;
+        const prefix = new Int32Array(len + 1);
+        for (let i = 0; i < len; i++) prefix[i + 1] = prefix[i] + grayLine[i];
+
+        const binary = new Uint8Array(len);
+        for (let i = 0; i < len; i++) {
+          const l = Math.max(0, i - half);
+          const r = Math.min(len, i + half + 1);
+          const mean = (prefix[r] - prefix[l]) / (r - l);
+          binary[i] = grayLine[i] < mean - 6 ? 1 : 0; // 1 = dark bar
+        }
+
+        // Convert to runs: [{ isBar, len }]
+        const runs = [];
+        let cur = binary[0];
+        let count = 1;
+        for (let i = 1; i < len; i++) {
+          if (binary[i] === cur) {
+            count++;
+          } else {
+            runs.push({ isBar: cur === 1, len: count });
+            cur = binary[i];
+            count = 1;
+          }
+        }
+        runs.push({ isBar: cur === 1, len: count });
+
+        function tryDecodeRuns(runSeq) {
+          for (let start = 0; start <= runSeq.length - 19; start++) {
+            if (!runSeq[start].isBar) continue;
+            const first9 = [];
+            for (let k = 0; k < 9; k++) first9.push(runSeq[start + k].len);
+            if (decodeNineRunsToCode39Char(first9) !== '*') continue;
+
+            // Decode characters following '*'
+            let pos = start + 9;
+            let text = '';
+            while (pos + 9 < runSeq.length) {
+              // Inter-character gap must be a space (not bar)
+              if (runSeq[pos].isBar) break;
+              pos += 1;
+              if (pos + 9 > runSeq.length) break;
+              const charRuns = [];
+              for (let k = 0; k < 9; k++) charRuns.push(runSeq[pos + k].len);
+              const ch = decodeNineRunsToCode39Char(charRuns);
+              if (!ch) break;
+              if (ch === '*') {
+                if (text.length >= 2) return text;
+                break;
+              }
+              text += ch;
+              pos += 9;
+            }
+          }
+          return null;
+        }
+
+        const forward = tryDecodeRuns(runs);
+        if (forward) return forward;
+        const reversed = runs.slice().reverse();
+        return tryDecodeRuns(reversed);
+      }
+
+      function decodeCode39FromCanvas(canvas, ctx) {
+        const w = canvas.width;
+        const h = canvas.height;
+        if (w < 60 || h < 20) return null;
+        const imgData = ctx.getImageData(0, 0, w, h).data;
+        const yOffsets = [0.5, 0.42, 0.58, 0.35, 0.65];
+        for (const yf of yOffsets) {
+          const y = Math.floor(h * yf);
+          const gray = new Uint8Array(w);
+          const rowStart = y * w * 4;
+          for (let x = 0; x < w; x++) {
+            const idx = rowStart + x * 4;
+            gray[x] = (imgData[idx] * 77 + imgData[idx + 1] * 150 + imgData[idx + 2] * 29) >> 8;
+          }
+          const decoded = decodeCode39Scanline(gray);
+          if (decoded) return decoded;
+        }
+        return null;
+      }
+
+      // ============================================================
+      // Camera & BarcodeDetector Setup (QR Priority -> CODE39 Fallback)
+      // ============================================================
+      async function initBarcodeDetectors() {
+        if (!('BarcodeDetector' in window)) {
+          state.hasBarcodeDetector = false;
+          el.detectorCapabilityText.textContent = 'フォールバック (CODE39 JS + 写真読取)';
+          return;
+        }
+
+        try {
+          const formats = typeof BarcodeDetector.getSupportedFormats === 'function'
+            ? await BarcodeDetector.getSupportedFormats()
+            : ['qr_code', 'code_39'];
+
+          state.hasBarcodeDetector = true;
+          state.supportsQrNative = formats.includes('qr_code');
+          state.supportsC39Native = formats.includes('code_39');
+
+          if (state.supportsQrNative) {
+            state.qrDetector = new BarcodeDetector({ formats: ['qr_code'] });
+          }
+          if (state.supportsC39Native) {
+            state.c39Detector = new BarcodeDetector({ formats: ['code_39'] });
+          }
+
+          if (state.supportsQrNative && state.supportsC39Native) {
+            el.detectorCapabilityText.textContent = 'BarcodeDetector対応 (QR優先 → CODE39)';
+          } else if (state.supportsQrNative) {
+            el.detectorCapabilityText.textContent = 'QR(標準) + CODE39(JSフォールバック)';
+          } else {
+            el.detectorCapabilityText.textContent = 'フォールバックモード';
+          }
+        } catch (_) {
+          state.hasBarcodeDetector = false;
+          el.detectorCapabilityText.textContent = 'フォールバック (CODE39 JS + 写真読取)';
+        }
+      }
+
+      async function startCamera() {
+        if (state.scanning) return;
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showToast('この環境ではライブカメラ非対応です。「📸 写真で読取」または手入力をご利用ください', 'warn');
+          return;
+        }
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({
+            video: {
+              facingMode: { ideal: 'environment' },
+              width: { ideal: 1280 },
+              height: { ideal: 720 }
+            },
+            audio: false
+          });
+          state.stream = stream;
+          el.cameraVideo.srcObject = stream;
+          await el.cameraVideo.play();
+
+          el.cameraVideo.classList.remove('hidden');
+          el.cameraPlaceholder.classList.add('hidden');
+          el.scanReticle.classList.remove('hidden');
+          el.scanModeBadge.classList.remove('hidden');
+          el.toggleCameraBtn.textContent = '⏸ カメラ停止';
+          el.toggleCameraBtn.classList.remove('btn-primary');
+          el.toggleCameraBtn.classList.add('btn-danger');
+
+          // Torch availability check
+          const track = stream.getVideoTracks()[0];
+          const caps = track && typeof track.getCapabilities === 'function' ? track.getCapabilities() : {};
+          if (caps.torch) {
+            el.torchBtn.classList.remove('hidden');
+          } else {
+            el.torchBtn.classList.add('hidden');
+          }
+
+          state.scanning = true;
+          state.cameraUsed = true;
+          state.torchOn = false;
+          state.c39Candidate = '';
+          state.c39CandidateHits = 0;
+          scheduleNextScanTick();
+        } catch (err) {
+          const msg = err && err.name === 'NotAllowedError'
+            ? 'カメラ権限が拒否されました。Chromeの設定からカメラを許可してください'
+            : 'カメラを起動できませんでした。「📸 写真で読取」や手入力をご利用ください';
+          showToast(msg, 'warn');
+        }
+      }
+
+      function stopCamera() {
+        state.scanning = false;
+        if (state.scanTimer) {
+          clearTimeout(state.scanTimer);
+          state.scanTimer = null;
+        }
+        if (state.stream) {
+          state.stream.getTracks().forEach((t) => t.stop());
+          state.stream = null;
+        }
+        el.cameraVideo.srcObject = null;
+        el.cameraVideo.classList.add('hidden');
+        el.cameraPlaceholder.classList.remove('hidden');
+        el.scanReticle.classList.add('hidden');
+        el.scanModeBadge.classList.add('hidden');
+        el.torchBtn.classList.add('hidden');
+        el.toggleCameraBtn.textContent = '📷 カメラ起動';
+        el.toggleCameraBtn.classList.remove('btn-danger');
+        el.toggleCameraBtn.classList.add('btn-primary');
+      }
+
+      function scheduleNextScanTick() {
+        if (!state.scanning) return;
+        state.scanTimer = setTimeout(scanFrameLoop, 160);
+      }
+
+      async function detectFromSource(source, width, height, allowSingleFrameJs = false) {
+        // 1. QR Code Priority
+        if (state.qrDetector) {
+          try {
+            const qrHits = await state.qrDetector.detect(source);
+            if (qrHits && qrHits.length > 0 && qrHits[0].rawValue) {
+              return { code: normalizeCode(qrHits[0].rawValue), format: 'QR' };
+            }
+          } catch (_) {}
+        }
+
+        // 2. Fallback to CODE39 (Native BarcodeDetector)
+        if (state.c39Detector) {
+          try {
+            const c39Hits = await state.c39Detector.detect(source);
+            if (c39Hits && c39Hits.length > 0 && c39Hits[0].rawValue) {
+              return { code: normalizeCode(c39Hits[0].rawValue), format: 'CODE39' };
+            }
+          } catch (_) {}
+        }
+
+        // 3. Pure-JS CODE39 Fallback on Canvas
+        if (width > 0 && height > 0) {
+          const cw = Math.min(800, width);
+          const ch = Math.floor(cw * (height / width));
+          el.scanCanvas.width = cw;
+          el.scanCanvas.height = ch;
+          const ctx = el.scanCanvas.getContext('2d', { willReadFrequently: true });
+          ctx.drawImage(source, 0, 0, cw, ch);
+          const raw39 = decodeCode39FromCanvas(el.scanCanvas, ctx);
+          if (raw39) {
+            const norm = normalizeCode(raw39);
+            if (allowSingleFrameJs) {
+              return { code: norm, format: 'CODE39(JS)' };
+            }
+            if (state.c39Candidate === norm) {
+              state.c39CandidateHits++;
+            } else {
+              state.c39Candidate = norm;
+              state.c39CandidateHits = 1;
+            }
+            if (state.c39CandidateHits >= 2) {
+              state.c39Candidate = '';
+              state.c39CandidateHits = 0;
+              return { code: norm, format: 'CODE39(JS)' };
+            }
+          }
+        }
+        return null;
+      }
+
+      async function scanFrameLoop() {
+        if (!state.scanning) return;
+        const video = el.cameraVideo;
+        if (video.readyState >= 2 && video.videoWidth > 0) {
+          const res = await detectFromSource(video, video.videoWidth, video.videoHeight, false);
+          if (res && res.code) {
+            const now = Date.now();
+            // Cooldown for identical code
+            if (res.code === state.lastScannedCode && now - state.lastScannedAt < 1800) {
+              scheduleNextScanTick();
+              return;
+            }
+            state.lastScannedCode = res.code;
+            state.lastScannedAt = now;
+            playBeep(res.format === 'QR' ? 1480 : 1180, 95);
+            vibrate(80);
+            stopCamera(); // Pause camera while operator enters box count
+            onCodeDetected(res.code, res.format);
+            return;
+          }
+        }
+        scheduleNextScanTick();
+      }
+
+      async function handlePhotoScan(file) {
+        if (!file) return;
+        try {
+          const bmp = await createImageBitmap(file);
+          const res = await detectFromSource(bmp, bmp.width, bmp.height, true);
+          bmp.close();
+          if (res && res.code) {
+            playBeep(1400, 95);
+            vibrate(80);
+            onCodeDetected(res.code, res.format);
+          } else {
+            showToast('画像からQR/バーコードを読み取れませんでした', 'warn');
+          }
+        } catch (_) {
+          showToast('画像の解析に失敗しました', 'error');
+        }
+      }
+
+      // ============================================================
+      // Code Selection & Linking Flow
+      // ============================================================
+      function onCodeDetected(code, sourceLabel = '') {
+        const norm = normalizeCode(code);
+        if (!norm) return;
+        el.manualCodeInput.value = norm;
+        el.manualAutocomplete.style.display = 'none';
+        selectCode(norm, { skipPromptModal: false, sourceLabel });
+      }
+
+      function selectCode(code, options = {}) {
+        const norm = normalizeCode(code);
+        state.currentCode = norm;
+        state.boxCountStr = '';
+        state.replaceNextDigit = false;
+
+        const linked = state.linkedMap[norm];
+        if (linked) {
+          state.currentItem = {
+            code: norm,
+            variety: linked.variety,
+            detail: linked.detail,
+            packQty: Number(linked.packQty) || 0,
+            specGroup: linked.specGroup || linked.variety,
+            category: linked.category || '',
+            thickness: linked.thickness || '',
+            unit: linked.unit || '枚',
+            unregistered: false
+          };
+          renderAll();
+          if (options.sourceLabel) {
+            showToast(`${options.sourceLabel} 読取: ${norm}`, 'success');
+          }
+        } else {
+          state.currentItem = {
+            code: norm,
+            variety: '未登録',
+            detail: 'マスター未紐づけ',
+            packQty: 0,
+            unit: '枚',
+            unregistered: true
+          };
+          renderAll();
+          if (!options.skipPromptModal) {
+            openLinkModal(norm, null);
+          }
+        }
+      }
+
+      // ============================================================
+      // Link Modal ("品種を紐づける")
+      // ============================================================
+      function openLinkModal(code, logIdToUpdate = null) {
+        state.linkingCode = normalizeCode(code);
+        state.linkingLogId = logIdToUpdate;
+        state.selectedGrade = 'ALL';
+        state.selectedCategory = 'ALL';
+        state.selectedMasterIdx = -1;
+
+        el.linkModalCode.textContent = state.linkingCode;
+        el.masterPickSearch.value = '';
+        el.linkNoMasterAlert.classList.toggle('hidden', state.productMaster.length > 0);
+
+        const existing = state.linkedMap[state.linkingCode];
+        if (existing) {
+          el.linkVarietyInput.value = existing.variety || '';
+          el.linkDetailInput.value = existing.detail || '';
+          el.linkPackInput.value = String(existing.packQty ?? 1);
+          if (existing.specGroup) state.selectedGrade = existing.specGroup;
+        } else {
+          el.linkVarietyInput.value = '';
+          el.linkDetailInput.value = '';
+          el.linkPackInput.value = '1';
+        }
+
+        el.skipLinkBtn.classList.toggle('hidden', logIdToUpdate !== null);
+        renderLinkModalPickers();
+        el.linkModal.classList.add('open');
+      }
+
+      function closeLinkModal() {
+        el.linkModal.classList.remove('open');
+      }
+
+      function renderLinkModalPickers() {
+        // Unique spec_groups in order
+        const grades = [];
+        const cats = [];
+        for (const item of state.productMaster) {
+          if (item.specGroup && !grades.includes(item.specGroup)) grades.push(item.specGroup);
+          if (item.category && !cats.includes(item.category)) cats.push(item.category);
+        }
+
+        // Render Grade chips
+        const gradeBtns = ['ALL', ...grades].map((g) => {
+          const label = g === 'ALL' ? 'すべて' : g;
+          const active = state.selectedGrade === g ? 'active' : '';
+          return `<button type="button" class="chip ${active}" data-grade="${escapeHtml(g)}">${escapeHtml(label)}</button>`;
+        });
+        el.gradeFilterChips.innerHTML = gradeBtns.join('');
+
+        // Render Category chips
+        const catBtns = ['ALL', ...cats].map((c) => {
+          const label = c === 'ALL' ? '全カテゴリ' : c;
+          const active = state.selectedCategory === c ? 'active' : '';
+          return `<button type="button" class="chip ${active}" data-cat="${escapeHtml(c)}">${escapeHtml(label)}</button>`;
+        });
+        el.catFilterChips.innerHTML = catBtns.join('');
+
+        // Filter items
+        const q = el.masterPickSearch.value.trim().toLowerCase();
+        const filtered = [];
+        state.productMaster.forEach((item, idx) => {
+          if (state.selectedGrade !== 'ALL' && item.specGroup !== state.selectedGrade) return;
+          if (state.selectedCategory !== 'ALL' && item.category !== state.selectedCategory) return;
+          if (q) {
+            const hay = `${item.specGroup} ${item.category} ${item.thickness} ${item.note}`.toLowerCase();
+            if (!hay.includes(q)) return;
+          }
+          filtered.push({ item, idx });
+        });
+
+        el.pickResultCount.textContent = `${filtered.length}件`;
+        if (state.productMaster.length === 0) {
+          el.masterPickList.innerHTML = '<div class="muted-note" style="grid-column:1/-1;padding:12px;">マスター未読込です。上の「マスター読込」からCSVを読み込むか、下の欄に品種・詳細・入数を直接入力してください。</div>';
+          return;
+        }
+        if (filtered.length === 0) {
+          el.masterPickList.innerHTML = '<div class="muted-note" style="grid-column:1/-1;padding:12px;">該当する品種がありません。絞り込みを変更してください。</div>';
+          return;
+        }
+
+        // Render up to 325 items efficiently
+        el.masterPickList.innerHTML = filtered.map(({ item, idx }) => {
+          const sel = idx === state.selectedMasterIdx ? 'selected' : '';
+          return `
+            <button type="button" class="pick-item ${sel}" data-midx="${idx}">
+              <span class="pick-cat">${escapeHtml(item.category)}</span>
+              <span class="pick-thick">${escapeHtml(item.thickness)}</span>
+              <span class="pick-spec">${escapeHtml(item.specGroup)} / 既定${item.defaultPack}${escapeHtml(item.unit)}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      function saveLinkFromModal() {
+        const code = state.linkingCode;
+        const variety = el.linkVarietyInput.value.trim();
+        const detail = el.linkDetailInput.value.trim();
+        const packQty = Math.max(0, parseInt(el.linkPackInput.value, 10) || 0);
+
+        if (!variety) {
+          showToast('品種をタップまたは入力してください', 'warn');
+          return;
+        }
+
+        const picked = state.selectedMasterIdx >= 0 ? state.productMaster[state.selectedMasterIdx] : null;
+        const record = {
+          code,
+          variety,
+          detail: detail || (picked ? buildDetailString(picked.category, picked.thickness) : ''),
+          packQty,
+          specGroup: picked ? picked.specGroup : variety,
+          category: picked ? picked.category : '',
+          thickness: picked ? picked.thickness : detail,
+          unit: picked ? picked.unit : '枚',
+          updatedAt: new Date().toISOString()
+        };
+
+        state.linkedMap[code] = record;
+
+        // If triggered from a log row (or matching unregistered logs exist), update them!
+        if (state.linkingLogId !== null) {
+          let updatedRows = 0;
+          for (const log of state.logs) {
+            if (log.id === state.linkingLogId || (log.code === code && log.unregistered)) {
+              log.variety = record.variety;
+              log.detail = record.detail;
+              log.packQty = record.packQty;
+              log.totalQty = log.boxCount * record.packQty;
+              log.unregistered = false;
+              updatedRows++;
+            }
+          }
+          saveToStorage();
+          closeLinkModal();
+          renderAll();
+          showToast(`${code} を紐づけ、ログ${updatedRows}件を更新しました`, 'success');
+          return;
+        }
+
+        saveToStorage();
+        closeLinkModal();
+        selectCode(code, { skipPromptModal: true });
+        showToast(`紐づけ保存: ${code} → ${record.variety} ${record.detail}`, 'success');
+      }
+
+      // ============================================================
+      // Box Count Entry & Log Registration
+      // ============================================================
+      function setBoxCountPreset(val) {
+        state.boxCountStr = String(val);
+        state.replaceNextDigit = true;
+        renderBoxPanel();
+      }
+
+      function handleTenkeyPress(key) {
+        if (key === 'clear') {
+          state.boxCountStr = '';
+          state.replaceNextDigit = false;
+        } else if (key === 'back') {
+          state.boxCountStr = state.boxCountStr.slice(0, -1);
+          state.replaceNextDigit = false;
+        } else if (/^\d$/.test(key)) {
+          if (state.replaceNextDigit) {
+            state.boxCountStr = key === '0' ? '' : key;
+            state.replaceNextDigit = false;
+          } else {
+            if (state.boxCountStr === '' && key === '0') return;
+            if (state.boxCountStr.length < 4) {
+              state.boxCountStr += key;
+            }
+          }
+        }
+        renderBoxPanel();
+      }
+
+      function registerEntry(overrideBoxCount = null) {
+        if (!state.currentItem || !state.currentCode) {
+          showToast('先にQR/バーコードをスキャンしてください', 'warn');
+          return;
+        }
+        const boxCount = overrideBoxCount != null ? overrideBoxCount : (parseInt(state.boxCountStr, 10) || 0);
+        if (boxCount <= 0) {
+          showToast('箱数を1以上で入力してください', 'warn');
+          return;
+        }
+
+        const item = state.currentItem;
+        const packQty = Number(item.packQty) || 0;
+        const totalQty = boxCount * packQty;
+
+        const entry = {
+          id: Date.now() + Math.floor(Math.random() * 1000),
+          timestamp: Date.now(),
+          code: item.code,
+          variety: item.variety,
+          detail: item.detail,
+          packQty,
+          boxCount,
+          totalQty,
+          unregistered: Boolean(item.unregistered)
+        };
+
+        state.logs.push(entry);
+        state.lastBoxCount = boxCount;
+        state.boxCountStr = '';
+        state.replaceNextDigit = false;
+
+        // Clear active code ready for next pallet
+        state.currentCode = '';
+        state.currentItem = null;
+        state.lastScannedCode = '';
+        el.manualCodeInput.value = '';
+
+        saveToStorage();
+        playBeep(1760, 110);
+        vibrate(55);
+        renderAll();
+        showToast(`登録完了: ${entry.variety} (${entry.boxCount}箱 / ${entry.totalQty}枚)`, 'success');
+
+        // Auto-resume camera for next pallet if camera was in use
+        if (state.cameraUsed) {
+          startCamera();
+        }
+      }
+
+      function undoLastLog() {
+        if (state.logs.length === 0) return;
+        const last = state.logs[state.logs.length - 1];
+        if (!confirm(`直前の登録を取り消しますか？\n\nCD: ${last.code}\n品種: ${last.variety} ${last.detail}\n数量: ${last.boxCount}箱 (${last.totalQty}枚)`)) {
+          return;
+        }
+        state.logs.pop();
+        saveToStorage();
+        renderAll();
+        showToast('直前の登録を取り消しました', 'warn');
+      }
+
+      function openEditBoxModal(logId) {
+        const log = state.logs.find((l) => l.id === logId);
+        if (!log) return;
+        state.editingLogId = logId;
+        el.editBoxTargetInfo.textContent = `${log.code} | ${log.variety} ${log.detail} (入数: ${log.packQty})`;
+        el.editBoxInput.value = String(log.boxCount);
+        updateEditBoxPresets(log.boxCount);
+        el.editBoxModal.classList.add('open');
+      }
+
+      function updateEditBoxPresets(val) {
+        el.editBoxPresetGrid.querySelectorAll('.preset-btn').forEach((btn) => {
+          btn.classList.toggle('active', Number(btn.dataset.eb) === Number(val));
+        });
+      }
+
+      function saveEditBoxModal() {
+        const log = state.logs.find((l) => l.id === state.editingLogId);
+        if (!log) return;
+        const newBoxes = parseInt(el.editBoxInput.value, 10) || 0;
+        if (newBoxes <= 0) {
+          showToast('箱数は1以上を入力してください', 'warn');
+          return;
+        }
+        log.boxCount = newBoxes;
+        log.totalQty = newBoxes * (Number(log.packQty) || 0);
+        saveToStorage();
+        el.editBoxModal.classList.remove('open');
+        renderAll();
+        showToast(`箱数を ${newBoxes}箱 (${log.totalQty}枚) に修正しました`, 'success');
+      }
+
+      function deleteLogRow(logId) {
+        const idx = state.logs.findIndex((l) => l.id === logId);
+        if (idx < 0) return;
+        const log = state.logs[idx];
+        if (!confirm(`この行を削除しますか？\n${log.code} / ${log.variety} (${log.boxCount}箱)`)) return;
+        state.logs.splice(idx, 1);
+        saveToStorage();
+        renderAll();
+        showToast('行を削除しました', 'warn');
+      }
+
+      // ============================================================
+      // Linked Search Modal
+      // ============================================================
+      function renderLinkedSearchModal() {
+        const q = el.linkedSearchInput.value.trim().toLowerCase();
+        const all = Object.values(state.linkedMap).sort((a, b) => a.code.localeCompare(b.code));
+        const filtered = q
+          ? all.filter((item) => `${item.code} ${item.variety} ${item.detail}`.toLowerCase().includes(q))
+          : all;
+
+        el.linkedSearchCount.textContent = `表示: ${filtered.length}件 / 全${all.length}件`;
+        if (filtered.length === 0) {
+          el.linkedSearchList.innerHTML = '<div class="muted-note" style="padding:12px;text-align:center;">該当する紐づけデータがありません。</div>';
+          return;
+        }
+        el.linkedSearchList.innerHTML = filtered.map((item) => `
+          <div class="log-item">
+            <div class="log-item-top">
+              <div>
+                <div class="log-item-title">${escapeHtml(item.variety)} ${escapeHtml(item.detail)}</div>
+                <div class="log-item-meta">${escapeHtml(item.code)} / 入数: ${item.packQty}${escapeHtml(item.unit || '枚')}</div>
+              </div>
+              <div class="log-item-btns">
+                <button type="button" class="btn btn-sm btn-primary" data-pick-linked="${escapeHtml(item.code)}">選択</button>
+                <button type="button" class="btn btn-sm" data-edit-linked="${escapeHtml(item.code)}">編集</button>
+                <button type="button" class="btn btn-sm btn-danger" data-del-linked="${escapeHtml(item.code)}">削除</button>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // ============================================================
+      // Rendering UI
+      // ============================================================
+      function renderHeaderStatus() {
+        const mCount = state.productMaster.length;
+        if (mCount > 0) {
+          el.masterStatusPill.textContent = `マスター: ${mCount}件`;
+          el.masterStatusPill.className = 'status-pill ok';
+        } else {
+          el.masterStatusPill.textContent = 'マスター未読込';
+          el.masterStatusPill.className = 'status-pill warn';
+        }
+
+        const lCount = Object.keys(state.linkedMap).length;
+        el.linkedStatusPill.textContent = `紐づけ: ${lCount}件`;
+        el.linkedStatusPill.className = lCount > 0 ? 'status-pill ok' : 'status-pill';
+
+        el.soundToggleBtn.textContent = state.settings.soundEnabled ? '🔊 音ON' : '🔇 音OFF';
+      }
+
+      function renderHeroCard() {
+        const item = state.currentItem;
+        if (!item) {
+          el.heroCard.className = 'card hero-card';
+          el.heroCode.textContent = '未スキャン';
+          el.heroCode.className = 'code-value empty';
+          el.heroStateTag.textContent = '待機中';
+          el.heroStateTag.className = 'state-tag idle';
+          el.editLinkBtn.classList.add('hidden');
+          el.heroDetails.classList.add('hidden');
+          el.heroIdleMsg.classList.remove('hidden');
+          return;
+        }
+
+        el.heroCode.textContent = item.code;
+        el.heroCode.className = 'code-value';
+        el.editLinkBtn.classList.remove('hidden');
+        el.heroDetails.classList.remove('hidden');
+        el.heroIdleMsg.classList.add('hidden');
+
+        if (item.unregistered) {
+          el.heroCard.className = 'card hero-card state-unregistered';
+          el.heroStateTag.textContent = '未登録';
+          el.heroStateTag.className = 'state-tag unregistered';
+        } else {
+          el.heroCard.className = 'card hero-card state-linked';
+          el.heroStateTag.textContent = '登録済';
+          el.heroStateTag.className = 'state-tag linked';
+        }
+
+        el.heroVariety.textContent = item.variety;
+        el.heroDetail.textContent = item.detail || '-';
+        el.heroPackQty.textContent = String(item.packQty);
+        el.heroPackUnit.textContent = `${item.unit || '枚'}/箱`;
+      }
+
+      function renderBoxPanel() {
+        const boxes = parseInt(state.boxCountStr, 10) || 0;
+        if (state.boxCountStr === '') {
+          el.boxCountDisplay.textContent = '-';
+          el.boxCountDisplay.classList.add('empty');
+        } else {
+          el.boxCountDisplay.textContent = state.boxCountStr;
+          el.boxCountDisplay.classList.remove('empty');
+        }
+
+        el.presetGrid.querySelectorAll('.preset-btn').forEach((btn) => {
+          btn.classList.toggle('active', Number(btn.dataset.val) === boxes && state.boxCountStr !== '');
+        });
+
+        const packQty = state.currentItem ? (Number(state.currentItem.packQty) || 0) : 0;
+        el.totalSheetPreview.textContent = `${boxes * packQty} 枚`;
+
+        el.registerBtn.disabled = !(state.currentItem && boxes > 0);
+        if (state.lastBoxCount && state.lastBoxCount > 0) {
+          el.registerRepeatBtn.textContent = `↻ 前回と同じ ${state.lastBoxCount}箱 で登録`;
+          el.registerRepeatBtn.disabled = !state.currentItem;
+        } else {
+          el.registerRepeatBtn.textContent = '↻ 前回と同じ箱数で登録 (未記録)';
+          el.registerRepeatBtn.disabled = true;
+        }
+      }
+
+      function renderLogs() {
+        let totalBoxes = 0;
+        let totalSheets = 0;
+        for (const l of state.logs) {
+          totalBoxes += Number(l.boxCount) || 0;
+          totalSheets += Number(l.totalQty) || 0;
+        }
+
+        el.sumPallets.textContent = String(state.logs.length);
+        el.sumBoxes.textContent = totalBoxes.toLocaleString();
+        el.sumSheets.textContent = totalSheets.toLocaleString();
+        el.logCountInfo.textContent = `登録履歴: ${state.logs.length}件`;
+        el.undoLastBtn.disabled = state.logs.length === 0;
+
+        if (state.logs.length === 0) {
+          el.logList.innerHTML = '<div class="muted-note" style="text-align:center; padding:16px 0;">まだ登録データはありません。</div>';
+          return;
+        }
+
+        // Show newest first
+        const reversed = state.logs.slice().reverse();
+        el.logList.innerHTML = reversed.map((log, idx) => {
+          const seqNo = state.logs.length - idx;
+          const timeStr = formatDateTime(log.timestamp).slice(11);
+          return `
+            <div class="log-item ${log.unregistered ? 'unregistered' : ''}">
+              <div class="log-item-top">
+                <div>
+                  <div class="log-item-title">#${seqNo} ${escapeHtml(log.variety)} ${escapeHtml(log.detail)}</div>
+                  <div class="log-item-meta">${escapeHtml(timeStr)} | CD: ${escapeHtml(log.code)} | 入数: ${log.packQty}</div>
+                </div>
+                ${log.unregistered ? '<span class="state-tag unregistered">未登録</span>' : ''}
+              </div>
+              <div class="log-item-bottom">
+                <div class="log-qty-pill">${log.boxCount} 箱 × ${log.packQty} = <strong>${log.totalQty} 枚</strong></div>
+                <div class="log-item-btns">
+                  ${log.unregistered ? `<button type="button" class="btn btn-sm btn-warning" data-link-log="${log.id}">紐づけ</button>` : ''}
+                  <button type="button" class="btn btn-sm" data-edit-box="${log.id}">箱数修正</button>
+                  <button type="button" class="btn btn-sm btn-danger" data-del-log="${log.id}">削除</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderAll() {
+        renderHeaderStatus();
+        renderHeroCard();
+        renderBoxPanel();
+        renderLogs();
+      }
+
+      // ============================================================
+      // Event Bindings
+      // ============================================================
+      function bindEvents() {
+        el.soundToggleBtn.addEventListener('click', () => {
+          state.settings.soundEnabled = !state.settings.soundEnabled;
+          saveToStorage();
+          renderHeaderStatus();
+          if (state.settings.soundEnabled) playBeep(1200, 60);
+        });
+
+        // Master Load
+        const triggerMasterPicker = () => el.masterFileInput.click();
+        el.loadMasterBtn.addEventListener('click', triggerMasterPicker);
+        el.masterStatusPill.addEventListener('click', triggerMasterPicker);
+        el.linkLoadMasterBtn.addEventListener('click', triggerMasterPicker);
+
+        el.masterFileInput.addEventListener('change', async (e) => {
+          const file = e.target.files[0];
+          e.target.value = '';
+          if (!file) return;
+          try {
+            const text = await readFileSmartText(file);
+            const res = importProductMasterCsv(text, file.name);
+            el.linkNoMasterAlert.classList.toggle('hidden', state.productMaster.length > 0);
+            if (el.linkModal.classList.contains('open')) renderLinkModalPickers();
+            showToast(`マスター読込完了: ${res.masterCount}件` + (res.linkedCount ? ` (紐づけ${res.linkedCount}件)` : ''), 'success');
+          } catch (err) {
+            showToast(`マスター読込エラー: ${err.message}`, 'error');
+          }
+        });
+
+        // Linked Master Reload
+        el.reloadLinkedBtn.addEventListener('click', () => el.linkedFileInput.click());
+        el.linkedFileInput.addEventListener('change', async (e) => {
+          const file = e.target.files[0];
+          e.target.value = '';
+          if (!file) return;
+          try {
+            const text = await readFileSmartText(file);
+            const res = importLinkedMasterCsv(text);
+            showToast(`紐づけ読込完了: 新規${res.added}件 / 更新${res.updated}件`, 'success');
+          } catch (err) {
+            showToast(`紐づけ読込エラー: ${err.message}`, 'error');
+          }
+        });
+
+        // Camera & Photo Scan
+        el.toggleCameraBtn.addEventListener('click', () => {
+          if (state.scanning) {
+            state.cameraUsed = false;
+            stopCamera();
+          } else {
+            startCamera();
+          }
+        });
+
+        el.torchBtn.addEventListener('click', async () => {
+          if (!state.stream) return;
+          const track = state.stream.getVideoTracks()[0];
+          if (!track) return;
+          try {
+            state.torchOn = !state.torchOn;
+            await track.applyConstraints({ advanced: [{ torch: state.torchOn }] });
+            el.torchBtn.textContent = state.torchOn ? '🔦 ライトON' : '🔦 ライト';
+          } catch (_) {
+            showToast('ライト制御に対応していません', 'warn');
+          }
+        });
+
+        el.photoScanBtn.addEventListener('click', () => el.photoScanInput.click());
+        el.photoScanInput.addEventListener('change', async (e) => {
+          const file = e.target.files[0];
+          e.target.value = '';
+          if (file) await handlePhotoScan(file);
+        });
+
+        // Manual Code Input & Autocomplete
+        el.manualSubmitBtn.addEventListener('click', () => {
+          const code = normalizeCode(el.manualCodeInput.value);
+          if (!code) {
+            showToast('専用部品CDを入力してください', 'warn');
+            return;
+          }
+          onCodeDetected(code, '手入力');
+        });
+
+        el.manualCodeInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            el.manualSubmitBtn.click();
+          }
+        });
+
+        el.manualCodeInput.addEventListener('input', () => {
+          const q = normalizeCode(el.manualCodeInput.value).toLowerCase();
+          if (!q) {
+            el.manualAutocomplete.style.display = 'none';
+            return;
+          }
+          const matches = Object.values(state.linkedMap)
+            .filter((item) => `${item.code} ${item.variety} ${item.detail}`.toLowerCase().includes(q))
+            .slice(0, 10);
+          if (matches.length === 0) {
+            el.manualAutocomplete.style.display = 'none';
+            return;
+          }
+          el.manualAutocomplete.innerHTML = matches.map((item) => `
+            <div class="autocomplete-item" data-ac-code="${escapeHtml(item.code)}">
+              <span><strong>${escapeHtml(item.code)}</strong> — ${escapeHtml(item.variety)} ${escapeHtml(item.detail)}</span>
+              <span class="muted-note">${item.packQty}枚</span>
+            </div>
+          `).join('');
+          el.manualAutocomplete.style.display = 'block';
+        });
+
+        el.manualAutocomplete.addEventListener('click', (e) => {
+          const row = e.target.closest('[data-ac-code]');
+          if (!row) return;
+          onCodeDetected(row.dataset.acCode, '検索選択');
+        });
+
+        // Hero Link Edit
+        el.editLinkBtn.addEventListener('click', () => {
+          if (state.currentCode) openLinkModal(state.currentCode, null);
+        });
+        el.heroPackBox.addEventListener('click', () => {
+          if (state.currentCode) openLinkModal(state.currentCode, null);
+        });
+
+        // Box Presets & Tenkey
+        el.presetGrid.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-val]');
+          if (!btn) return;
+          setBoxCountPreset(Number(btn.dataset.val));
+        });
+
+        el.tenkeyPanel.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-tk]');
+          if (!btn) return;
+          handleTenkeyPress(btn.dataset.tk);
+        });
+
+        el.toggleTenkeyBtn.addEventListener('click', () => {
+          el.tenkeyPanel.classList.toggle('hidden');
+        });
+
+        el.registerBtn.addEventListener('click', () => registerEntry(null));
+        el.registerRepeatBtn.addEventListener('click', () => {
+          if (state.lastBoxCount > 0) registerEntry(state.lastBoxCount);
+        });
+
+        // Exports & Logs
+        el.exportRawCsvBtn.addEventListener('click', exportRawLogCsv);
+        el.exportSummaryCsvBtn.addEventListener('click', exportSummaryCsv);
+        el.exportLinkedCsvBtn.addEventListener('click', exportLinkedMasterCsv);
+        el.undoLastBtn.addEventListener('click', undoLastLog);
+
+        el.clearLogsBtn.addEventListener('click', () => {
+          if (state.logs.length === 0) return;
+          if (!confirm(`登録済みログ ${state.logs.length}件 をすべて消去しますか？\n（先にCSV出力することをおすすめします）`)) return;
+          state.logs = [];
+          saveToStorage();
+          renderAll();
+          showToast('棚卸ログを全消去しました', 'warn');
+        });
+
+        el.logList.addEventListener('click', (e) => {
+          const editBtn = e.target.closest('[data-edit-box]');
+          if (editBtn) {
+            openEditBoxModal(Number(editBtn.dataset.editBox));
+            return;
+          }
+          const linkBtn = e.target.closest('[data-link-log]');
+          if (linkBtn) {
+            const logId = Number(linkBtn.dataset.linkLog);
+            const log = state.logs.find((l) => l.id === logId);
+            if (log) openLinkModal(log.code, logId);
+            return;
+          }
+          const delBtn = e.target.closest('[data-del-log]');
+          if (delBtn) {
+            deleteLogRow(Number(delBtn.dataset.delLog));
+          }
+        });
+
+        // Link Modal Events
+        el.closeLinkModalBtn.addEventListener('click', closeLinkModal);
+        el.skipLinkBtn.addEventListener('click', () => {
+          closeLinkModal();
+          showToast('未登録のまま登録できます', 'warn');
+        });
+        el.saveLinkBtn.addEventListener('click', saveLinkFromModal);
+
+        el.gradeFilterChips.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-grade]');
+          if (!btn) return;
+          state.selectedGrade = btn.dataset.grade;
+          renderLinkModalPickers();
+        });
+
+        el.catFilterChips.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-cat]');
+          if (!btn) return;
+          state.selectedCategory = btn.dataset.cat;
+          renderLinkModalPickers();
+        });
+
+        el.masterPickSearch.addEventListener('input', renderLinkModalPickers);
+
+        el.masterPickList.addEventListener('click', (e) => {
+          const card = e.target.closest('[data-midx]');
+          if (!card) return;
+          const idx = Number(card.dataset.midx);
+          const item = state.productMaster[idx];
+          if (!item) return;
+          state.selectedMasterIdx = idx;
+          el.linkVarietyInput.value = item.specGroup;
+          el.linkDetailInput.value = buildDetailString(item.category, item.thickness);
+          el.linkPackInput.value = String(item.defaultPack || 1);
+          renderLinkModalPickers();
+        });
+
+        el.linkPackMinus.addEventListener('click', () => {
+          const v = Math.max(0, (parseInt(el.linkPackInput.value, 10) || 0) - 1);
+          el.linkPackInput.value = String(v);
+        });
+        el.linkPackPlus.addEventListener('click', () => {
+          const v = (parseInt(el.linkPackInput.value, 10) || 0) + 1;
+          el.linkPackInput.value = String(v);
+        });
+        el.packQuickChips.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-pack]');
+          if (!btn) return;
+          el.linkPackInput.value = btn.dataset.pack;
+        });
+
+        // Edit Box Modal Events
+        el.closeEditBoxBtn.addEventListener('click', () => el.editBoxModal.classList.remove('open'));
+        el.editBoxPresetGrid.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-eb]');
+          if (!btn) return;
+          el.editBoxInput.value = btn.dataset.eb;
+          updateEditBoxPresets(btn.dataset.eb);
+        });
+        el.editBoxInput.addEventListener('input', () => updateEditBoxPresets(el.editBoxInput.value));
+        el.saveEditBoxBtn.addEventListener('click', saveEditBoxModal);
+
+        // Search Modal Events
+        const openSearch = () => {
+          el.linkedSearchInput.value = '';
+          renderLinkedSearchModal();
+          el.searchModal.classList.add('open');
+        };
+        el.openSearchModalBtn.addEventListener('click', openSearch);
+        el.linkedStatusPill.addEventListener('click', openSearch);
+        el.closeSearchModalBtn.addEventListener('click', () => el.searchModal.classList.remove('open'));
+        el.closeSearchFooterBtn.addEventListener('click', () => el.searchModal.classList.remove('open'));
+        el.linkedSearchInput.addEventListener('input', renderLinkedSearchModal);
+
+        el.linkedSearchList.addEventListener('click', (e) => {
+          const pick = e.target.closest('[data-pick-linked]');
+          if (pick) {
+            el.searchModal.classList.remove('open');
+            onCodeDetected(pick.dataset.pickLinked, '一覧選択');
+            return;
+          }
+          const edit = e.target.closest('[data-edit-linked]');
+          if (edit) {
+            el.searchModal.classList.remove('open');
+            openLinkModal(edit.dataset.editLinked, null);
+            return;
+          }
+          const del = e.target.closest('[data-del-linked]');
+          if (del) {
+            const c = del.dataset.delLinked;
+            if (confirm(`コード「${c}」の紐づけを削除しますか？`)) {
+              delete state.linkedMap[c];
+              saveToStorage();
+              renderLinkedSearchModal();
+              renderAll();
+              showToast(`${c} の紐づけを削除しました`, 'warn');
+            }
+          }
+        });
+
+        el.clearLinkedBtn.addEventListener('click', () => {
+          const count = Object.keys(state.linkedMap).length;
+          if (count === 0) return;
+          if (!confirm(`保存されている紐づけ ${count}件 をすべて消去しますか？`)) return;
+          state.linkedMap = {};
+          saveToStorage();
+          renderLinkedSearchModal();
+          renderAll();
+          showToast('紐づけデータを全消去しました', 'warn');
+        });
+      }
+
+      // ============================================================
+      // Bootstrap & Service Worker Registration
+      // ============================================================
+      async function init() {
+        loadFromStorage();
+        bindEvents();
+        renderAll();
+        await initBarcodeDetectors();
+
+        // Register Service Worker only on HTTP(S)/localhost contexts
+        if ('serviceWorker' in navigator &&
+            (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        }
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
