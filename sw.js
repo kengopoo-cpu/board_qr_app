@@ -1,9 +1,10 @@
-const CACHE_NAME = 'boardqr-offline-v1';
+const CACHE_NAME = 'boardqr-offline-v2';
 const PRECACHE_URLS = [
   './',
   './index.html',
   './manifest.json'
 ];
+const JSQR_URL = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -30,13 +31,22 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
-  if (url.origin !== self.location.origin) return;
+
+  // Never serve stale master.csv from cache when fetching updates
+  if (url.pathname.endsWith('/master.csv') || url.pathname === '/master.csv') {
+    event.respondWith(fetch(event.request));
+    return;
+  }
+
+  const isSameOrigin = url.origin === self.location.origin;
+  const isJsQr = event.request.url === JSQR_URL;
+  if (!isSameOrigin && !isJsQr) return;
 
   event.respondWith(
     caches.match(event.request).then((cached) => {
       if (cached) return cached;
       return fetch(event.request).then((response) => {
-        if (!response || response.status !== 200 || response.type !== 'basic') {
+        if (!response || (response.status !== 200 && response.type !== 'opaque')) {
           return response;
         }
         const clone = response.clone();

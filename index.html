@@ -58,6 +58,7 @@
       background: var(--header);
       color: #fff;
       padding: 10px 12px;
+      padding-top: max(10px, env(safe-area-inset-top));
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -79,16 +80,6 @@
       white-space: nowrap;
     }
 
-    .brand-sub {
-      font-size: 0.72rem;
-      background: #1e293b;
-      color: #38bdf8;
-      padding: 2px 7px;
-      border-radius: 999px;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-
     .header-badges {
       display: flex;
       align-items: center;
@@ -98,9 +89,9 @@
     }
 
     .status-pill {
-      font-size: 0.75rem;
+      font-size: 0.78rem;
       font-weight: 700;
-      padding: 5px 9px;
+      padding: 5px 10px;
       border-radius: 999px;
       border: 1px solid rgba(255, 255, 255, 0.2);
       background: rgba(255, 255, 255, 0.1);
@@ -124,20 +115,20 @@
     .icon-btn {
       background: rgba(255, 255, 255, 0.12);
       color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.24);
       border-radius: 10px;
       padding: 6px 10px;
       font-size: 0.85rem;
       font-weight: 700;
       cursor: pointer;
-      min-height: 36px;
+      min-height: 38px;
     }
 
     /* Main Container */
     .container {
-      max-width: 760px;
+      max-width: 680px;
       margin: 0 auto;
-      padding: 10px 10px 80px;
+      padding: 10px 10px calc(28px + env(safe-area-inset-bottom));
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -151,26 +142,20 @@
       padding: 12px;
     }
 
-    /* Utility & Master Bar */
-    .master-bar {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-    }
-
+    /* Buttons */
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      border: 1px solid var(--border);
+      border: 1.5px solid var(--border);
       border-radius: 12px;
       background: var(--surface);
       color: var(--text);
-      font-weight: 700;
-      font-size: 0.88rem;
-      min-height: 44px;
-      padding: 8px 10px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      min-height: 48px;
+      padding: 8px 12px;
       cursor: pointer;
       transition: transform 0.06s ease, background 0.15s ease;
     }
@@ -224,13 +209,145 @@
     }
 
     .btn-sm {
-      min-height: 36px;
+      min-height: 38px;
       padding: 4px 10px;
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       border-radius: 9px;
     }
 
-    /* Top Scanned Item Hero Card */
+    /* Top Primary Action Bar: 内訳 / 変換(CSV出力) */
+    .top-action-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-action-big {
+      min-height: 54px;
+      font-size: 1rem;
+      font-weight: 900;
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    /* Camera Scanner Card */
+    .section-title {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      margin: 0 0 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .camera-viewport {
+      position: relative;
+      width: 100%;
+      background: #0f172a;
+      border-radius: 12px;
+      overflow: hidden;
+      height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 8px;
+    }
+
+    @media (min-height: 760px) {
+      .camera-viewport {
+        height: 250px;
+      }
+    }
+
+    .camera-viewport video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .camera-placeholder {
+      color: #cbd5e1;
+      text-align: center;
+      padding: 18px;
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+
+    .scan-reticle {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .scan-frame {
+      width: 68%;
+      max-width: 240px;
+      height: 150px;
+      border: 2.5px solid rgba(56, 189, 248, 0.9);
+      border-radius: 14px;
+      box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.32);
+      position: relative;
+    }
+
+    .scan-line {
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      top: 50%;
+      height: 2px;
+      background: rgba(34, 197, 94, 0.9);
+      box-shadow: 0 0 8px #22c55e;
+    }
+
+    .scan-mode-badge {
+      position: absolute;
+      left: 8px;
+      bottom: 8px;
+      background: rgba(15, 23, 42, 0.8);
+      color: #e2e8f0;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .camera-controls {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .manual-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .text-input {
+      width: 100%;
+      min-height: 48px;
+      padding: 8px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-size: 16px; /* Prevents iOS Safari auto-zoom */
+      background: #fff;
+      color: var(--text);
+    }
+
+    .text-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.16);
+    }
+
+    /* Scanned Item Hero Display */
     .hero-card {
       border-left: 6px solid #94a3b8;
       background: #fff;
@@ -238,12 +355,12 @@
 
     .hero-card.state-linked {
       border-left-color: var(--success);
-      background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 42%);
+      background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 48%);
     }
 
     .hero-card.state-unregistered {
       border-left-color: var(--warning);
-      background: linear-gradient(180deg, #fffbeb 0%, #ffffff 45%);
+      background: linear-gradient(180deg, #fffbeb 0%, #ffffff 48%);
     }
 
     .hero-top {
@@ -263,18 +380,18 @@
     }
 
     .code-label {
-      font-size: 0.75rem;
-      font-weight: 700;
+      font-size: 0.78rem;
+      font-weight: 800;
       color: var(--text-muted);
     }
 
     .code-value {
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 1.25rem;
+      font-size: 1.2rem;
       font-weight: 800;
       background: #0f172a;
       color: #38bdf8;
-      padding: 3px 10px;
+      padding: 4px 10px;
       border-radius: 8px;
       letter-spacing: 0.04em;
     }
@@ -282,7 +399,7 @@
     .code-value.empty {
       background: #e2e8f0;
       color: #64748b;
-      font-size: 1rem;
+      font-size: 0.95rem;
     }
 
     .state-tag {
@@ -292,20 +409,9 @@
       border-radius: 999px;
     }
 
-    .state-tag.linked {
-      background: #dcfce7;
-      color: #166534;
-    }
-
-    .state-tag.unregistered {
-      background: #fef3c7;
-      color: #92400e;
-    }
-
-    .state-tag.idle {
-      background: #e2e8f0;
-      color: #475569;
-    }
+    .state-tag.linked { background: #dcfce7; color: #166534; }
+    .state-tag.unregistered { background: #fef3c7; color: #92400e; }
+    .state-tag.idle { background: #e2e8f0; color: #475569; }
 
     .hero-grid {
       display: grid;
@@ -314,40 +420,46 @@
       align-items: center;
     }
 
-    .hero-variety {
-      font-size: 1.85rem;
+    .hero-name {
+      font-size: 1.8rem;
       font-weight: 900;
-      line-height: 1.15;
+      line-height: 1.18;
       color: #0f172a;
       word-break: break-word;
     }
 
-    .hero-detail {
-      font-size: 1.28rem;
+    .hero-thickness {
+      font-size: 1.35rem;
       font-weight: 800;
       color: #1e293b;
-      margin-top: 2px;
+      margin-top: 4px;
       word-break: break-word;
+    }
+
+    .hero-note {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-top: 4px;
     }
 
     .hero-pack-box {
       background: #e0f2fe;
       border: 2px solid #7dd3fc;
       border-radius: 12px;
-      padding: 8px 12px;
+      padding: 8px 14px;
       text-align: center;
       min-width: 96px;
-      cursor: pointer;
     }
 
     .hero-pack-label {
-      font-size: 0.72rem;
+      font-size: 0.74rem;
       font-weight: 800;
       color: #0369a1;
     }
 
     .hero-pack-val {
-      font-size: 1.6rem;
+      font-size: 1.7rem;
       font-weight: 900;
       color: #0c4a6e;
       line-height: 1.1;
@@ -361,23 +473,12 @@
 
     .hero-idle-msg {
       color: var(--text-muted);
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       font-weight: 600;
-      padding: 6px 0 2px;
+      padding: 4px 0 2px;
     }
 
-    /* Box Input Card */
-    .section-title {
-      font-size: 0.85rem;
-      font-weight: 800;
-      color: var(--text-muted);
-      margin: 0 0 8px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
+    /* Box Count Input Card */
     .preset-grid {
       display: grid;
       grid-template-columns: repeat(6, 1fr);
@@ -386,7 +487,7 @@
     }
 
     .preset-btn {
-      min-height: 56px;
+      min-height: 54px;
       border-radius: 12px;
       border: 2px solid #cbd5e1;
       background: #f8fafc;
@@ -409,8 +510,8 @@
     }
 
     .preset-btn.active {
-      background: #0284c7;
-      border-color: #0369a1;
+      background: var(--primary);
+      border-color: var(--primary-dark);
       color: #fff;
     }
 
@@ -418,11 +519,11 @@
       color: #e0f2fe;
     }
 
-    .box-display-row {
-      display: flex;
+    .box-input-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px;
       background: #f8fafc;
       border: 2px solid #cbd5e1;
       border-radius: 12px;
@@ -430,22 +531,28 @@
       margin-bottom: 10px;
     }
 
-    .box-num-wrap {
+    .box-input-wrap {
       display: flex;
-      align-items: baseline;
-      gap: 6px;
+      align-items: center;
+      gap: 8px;
     }
 
-    .box-num-val {
-      font-size: 2rem;
+    .box-number-input {
+      width: 110px;
+      min-height: 50px;
+      font-size: 1.6rem;
       font-weight: 900;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      min-width: 48px;
+      text-align: center;
+      border: 2px solid var(--primary);
+      border-radius: 10px;
+      background: #fff;
       color: #0f172a;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
 
-    .box-num-val.empty {
-      color: #94a3b8;
+    .box-number-input:focus {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.22);
     }
 
     .box-total-preview {
@@ -453,47 +560,15 @@
     }
 
     .box-total-preview .lbl {
-      font-size: 0.72rem;
+      font-size: 0.74rem;
       color: var(--text-muted);
       font-weight: 700;
     }
 
     .box-total-preview .val {
-      font-size: 1.25rem;
+      font-size: 1.35rem;
       font-weight: 900;
       color: #0369a1;
-    }
-
-    .tenkey-toggle-wrap {
-      margin-bottom: 10px;
-    }
-
-    .tenkey-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      margin-top: 6px;
-    }
-
-    .tk-btn {
-      min-height: 48px;
-      border-radius: 10px;
-      border: 1px solid #cbd5e1;
-      background: #fff;
-      font-size: 1.25rem;
-      font-weight: 800;
-      color: #0f172a;
-      cursor: pointer;
-    }
-
-    .tk-btn:active {
-      background: #e2e8f0;
-    }
-
-    .tk-btn.muted {
-      background: #f1f5f9;
-      color: #475569;
-      font-size: 1rem;
     }
 
     .register-actions {
@@ -511,152 +586,21 @@
 
     .btn-register-repeat {
       min-height: 48px;
-      font-size: 0.98rem;
+      font-size: 0.96rem;
       font-weight: 800;
       background: #eff6ff;
       border: 2px solid #60a5fa;
       color: #1d4ed8;
     }
 
-    /* Camera & Manual Input Card */
-    .camera-controls {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-bottom: 8px;
-    }
-
-    .camera-viewport {
-      position: relative;
-      width: 100%;
-      background: #0f172a;
-      border-radius: 12px;
-      overflow: hidden;
-      min-height: 190px;
-      max-height: 280px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 8px;
-    }
-
-    .camera-viewport video {
-      width: 100%;
-      height: 100%;
-      max-height: 280px;
-      object-fit: cover;
-      display: block;
-    }
-
-    .camera-placeholder {
-      color: #cbd5e1;
-      text-align: center;
-      padding: 20px;
-      font-size: 0.9rem;
-    }
-
-    .scan-reticle {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .scan-frame {
-      width: 72%;
-      max-width: 280px;
-      height: 120px;
-      border: 2px solid rgba(56, 189, 248, 0.85);
-      border-radius: 12px;
-      box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.35);
-      position: relative;
-    }
-
-    .scan-line {
-      position: absolute;
-      left: 6px;
-      right: 6px;
-      top: 50%;
-      height: 2px;
-      background: rgba(34, 197, 94, 0.85);
-      box-shadow: 0 0 8px #22c55e;
-    }
-
-    .scan-mode-badge {
-      position: absolute;
-      left: 8px;
-      bottom: 8px;
-      background: rgba(15, 23, 42, 0.78);
-      color: #e2e8f0;
-      font-size: 0.7rem;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 999px;
-    }
-
-    .manual-row {
-      display: flex;
-      gap: 6px;
-      position: relative;
-    }
-
-    .text-input {
-      width: 100%;
-      min-height: 44px;
-      padding: 8px 12px;
-      border: 1.5px solid var(--border);
-      border-radius: 10px;
-      font-size: 1rem;
-      background: #fff;
-      color: var(--text);
-    }
-
-    .text-input:focus {
-      outline: none;
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.16);
-    }
-
-    .autocomplete-list {
-      margin-top: 6px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: #fff;
-      max-height: 180px;
-      overflow-y: auto;
-      display: none;
-    }
-
-    .autocomplete-item {
-      padding: 9px 12px;
-      border-bottom: 1px solid #f1f5f9;
-      cursor: pointer;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.88rem;
-    }
-
-    .autocomplete-item:last-child {
-      border-bottom: none;
-    }
-
-    .autocomplete-item:active {
-      background: #e0f2fe;
-    }
-
-    /* Export & Cumulative Log */
-    .export-grid {
+    /* Footer Utility Card */
+    .footer-tools {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 6px;
-      margin-bottom: 8px;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
     }
 
-    .export-grid .full-span {
+    .footer-tools .full-span {
       grid-column: 1 / -1;
     }
 
@@ -668,12 +612,11 @@
       color: #fff;
       padding: 10px;
       border-radius: 12px;
-      margin-bottom: 10px;
       text-align: center;
     }
 
     .summary-strip .k {
-      font-size: 0.7rem;
+      font-size: 0.72rem;
       color: #94a3b8;
       font-weight: 700;
     }
@@ -684,25 +627,120 @@
       color: #38bdf8;
     }
 
-    .log-actions-bar {
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.72);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-backdrop.centered {
+      align-items: center;
+      padding: 16px;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 680px;
+      max-height: 90vh;
+      background: #fff;
+      border-radius: 18px 18px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal-backdrop.centered .modal-sheet {
+      border-radius: 18px;
+      max-width: 460px;
+    }
+
+    @media (min-width: 640px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 16px;
+      }
+      .modal-sheet {
+        border-radius: 18px;
+        max-height: 88vh;
+      }
+    }
+
+    .modal-header {
+      padding: 13px 14px;
+      background: #0f172a;
+      color: #fff;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 8px;
+    }
+
+    .modal-title {
+      font-size: 1.02rem;
+      font-weight: 800;
+    }
+
+    .modal-body {
+      padding: 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .modal-footer {
+      padding: 10px 14px;
+      padding-bottom: max(10px, env(safe-area-inset-bottom));
+      border-top: 1px solid var(--border);
+      background: var(--surface-alt);
+      display: flex;
+      gap: 8px;
       flex-wrap: wrap;
+    }
+
+    .tab-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .tab-btn {
+      min-height: 42px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      color: var(--text-muted);
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--header);
+      border-color: var(--header);
+      color: #fff;
     }
 
     .log-list {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 8px;
     }
 
     .log-item {
       border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 9px 10px;
+      border-radius: 12px;
+      padding: 10px;
       background: #fff;
       display: flex;
       flex-direction: column;
@@ -722,12 +760,12 @@
     }
 
     .log-item-title {
-      font-weight: 800;
-      font-size: 0.96rem;
+      font-weight: 900;
+      font-size: 1rem;
     }
 
     .log-item-meta {
-      font-size: 0.76rem;
+      font-size: 0.78rem;
       color: var(--text-muted);
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
@@ -736,169 +774,21 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
       flex-wrap: wrap;
     }
 
     .log-qty-pill {
       background: #f1f5f9;
-      padding: 4px 9px;
+      padding: 5px 10px;
       border-radius: 8px;
       font-weight: 800;
-      font-size: 0.88rem;
+      font-size: 0.9rem;
     }
 
     .log-item-btns {
       display: flex;
-      gap: 5px;
-    }
-
-    /* Modals */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 60;
-      background: rgba(15, 23, 42, 0.65);
-      display: none;
-      align-items: flex-end;
-      justify-content: center;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal-sheet {
-      width: 100%;
-      max-width: 760px;
-      max-height: 92vh;
-      background: #fff;
-      border-radius: 18px 18px 0 0;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.25);
-    }
-
-    @media (min-width: 640px) {
-      .modal-backdrop {
-        align-items: center;
-        padding: 16px;
-      }
-      .modal-sheet {
-        border-radius: 18px;
-        max-height: 88vh;
-      }
-    }
-
-    .modal-header {
-      padding: 12px 14px;
-      background: #0f172a;
-      color: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .modal-title {
-      font-size: 1rem;
-      font-weight: 800;
-    }
-
-    .modal-body {
-      padding: 12px 14px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .modal-footer {
-      padding: 10px 14px;
-      border-top: 1px solid var(--border);
-      background: var(--surface-alt);
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .chip-row {
-      display: flex;
       gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .chip {
-      min-height: 38px;
-      padding: 5px 11px;
-      border-radius: 999px;
-      border: 1.5px solid var(--border);
-      background: #fff;
-      color: var(--text);
-      font-size: 0.84rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .chip.active {
-      background: var(--primary);
-      border-color: var(--primary-dark);
-      color: #fff;
-    }
-
-    .master-pick-list {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-      gap: 6px;
-      max-height: 230px;
-      overflow-y: auto;
-      padding: 2px;
-    }
-
-    .pick-item {
-      border: 1.5px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 9px;
-      background: #fff;
-      text-align: left;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .pick-item.selected {
-      border-color: var(--primary);
-      background: #e0f2fe;
-      box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.2);
-    }
-
-    .pick-cat {
-      font-size: 0.7rem;
-      font-weight: 800;
-      color: #0369a1;
-    }
-
-    .pick-thick {
-      font-size: 0.94rem;
-      font-weight: 800;
-      color: #0f172a;
-    }
-
-    .pick-spec {
-      font-size: 0.72rem;
-      color: var(--text-muted);
-    }
-
-    .pack-edit-box {
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
     }
 
     .pack-input-row {
@@ -907,27 +797,17 @@
       gap: 8px;
     }
 
-    .pack-input {
-      width: 110px;
-      min-height: 44px;
-      text-align: center;
-      font-size: 1.25rem;
-      font-weight: 900;
-      border: 2px solid var(--primary);
-      border-radius: 10px;
-    }
-
     /* Toast */
     .toast {
       position: fixed;
       left: 50%;
-      bottom: 18px;
+      bottom: 20px;
       transform: translateX(-50%) translateY(20px);
       background: #0f172a;
       color: #fff;
-      padding: 10px 16px;
+      padding: 10px 18px;
       border-radius: 999px;
-      font-size: 0.9rem;
+      font-size: 0.92rem;
       font-weight: 700;
       z-index: 90;
       opacity: 0;
@@ -948,20 +828,16 @@
     .toast.error { background: #b91c1c; }
 
     .hidden { display: none !important; }
-    .muted-note { font-size: 0.78rem; color: var(--text-muted); }
-    .alert-box {
-      background: var(--warning-bg);
-      border: 1px solid #f59e0b;
-      color: #92400e;
-      border-radius: 10px;
-      padding: 8px 10px;
-      font-size: 0.84rem;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
+    .muted-note { font-size: 0.8rem; color: var(--text-muted); }
+
+    .startup-info-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      line-height: 1.5;
     }
   </style>
 </head>
@@ -969,27 +845,55 @@
   <header class="app-header">
     <div class="brand">
       <span class="brand-title">BoardQR</span>
-      <span class="brand-sub">オフライン棚卸</span>
     </div>
     <div class="header-badges">
-      <button type="button" id="masterStatusPill" class="status-pill warn">マスター未読込</button>
-      <button type="button" id="linkedStatusPill" class="status-pill">紐づけ: 0件</button>
+      <button type="button" id="masterStatusPill" class="status-pill warn">マスター: 0件</button>
       <button type="button" id="soundToggleBtn" class="icon-btn" title="ビープ音切替">🔊 音ON</button>
     </div>
   </header>
 
   <main class="container">
-    <!-- Master & Search Quick Bar -->
-    <section class="master-bar">
-      <button type="button" id="loadMasterBtn" class="btn btn-dark">📂 マスター読込</button>
-      <button type="button" id="reloadLinkedBtn" class="btn">🔗 紐づけ再読込</button>
-      <button type="button" id="openSearchModalBtn" class="btn">🔍 コード検索</button>
+    <!-- Top Primary Action Buttons: 内訳 & 変換(CSV出力) -->
+    <section class="top-action-grid">
+      <button type="button" id="openBreakdownBtn" class="btn btn-dark btn-action-big">📋 内訳 (0件)</button>
+      <button type="button" id="exportCsvBtn" class="btn btn-primary btn-action-big">📥 変換 (CSV出力)</button>
     </section>
-    <input type="file" id="masterFileInput" accept=".csv,text/csv" class="hidden">
-    <input type="file" id="linkedFileInput" accept=".csv,text/csv" class="hidden">
-    <input type="file" id="photoScanInput" accept="image/*" capture="environment" class="hidden">
 
-    <!-- Top Scanned Item Hero Display -->
+    <!-- Main QR Camera Scanner -->
+    <section class="card">
+      <div class="section-title">
+        <span>📷 QR・バーコード読取</span>
+        <span id="detectorCapabilityText" class="muted-note">読取エンジン確認中...</span>
+      </div>
+
+      <div class="camera-viewport">
+        <video id="cameraVideo" playsinline muted autoplay class="hidden"></video>
+        <div id="cameraPlaceholder" class="camera-placeholder">
+          「📷 カメラ開始」を押すとスキャンを開始します<br>
+          <small>読取できない場合は下の「📸 写真で読取」や手入力も使えます</small>
+        </div>
+        <div id="scanReticle" class="scan-reticle hidden">
+          <div class="scan-frame">
+            <div class="scan-line"></div>
+          </div>
+        </div>
+        <div id="scanModeBadge" class="scan-mode-badge hidden">QRスキャン中</div>
+      </div>
+
+      <div class="camera-controls">
+        <button type="button" id="toggleCameraBtn" class="btn btn-primary">📷 カメラ開始</button>
+        <button type="button" id="torchBtn" class="btn hidden">🔦 ライト</button>
+        <button type="button" id="photoScanBtn" class="btn">📸 写真で読取</button>
+      </div>
+      <input type="file" id="photoScanInput" accept="image/*" capture="environment" class="hidden">
+
+      <div class="manual-row">
+        <input type="text" id="manualCodeInput" class="text-input" placeholder="専用部品CD 手入力 (例: 52Q3174101)" autocomplete="off" autocapitalize="characters">
+        <button type="button" id="manualSubmitBtn" class="btn btn-dark" style="min-width:78px;">照合</button>
+      </div>
+    </section>
+
+    <!-- Scanned Product Display Card -->
     <section id="heroCard" class="card hero-card">
       <div class="hero-top">
         <div class="code-badge-wrap">
@@ -997,65 +901,31 @@
           <span id="heroCode" class="code-value empty">未スキャン</span>
           <span id="heroStateTag" class="state-tag idle">待機中</span>
         </div>
-        <button type="button" id="editLinkBtn" class="btn btn-sm hidden">品種紐づけ / 修正</button>
       </div>
 
       <div id="heroDetails" class="hero-grid hidden">
         <div>
-          <div id="heroVariety" class="hero-variety">-</div>
-          <div id="heroDetail" class="hero-detail">-</div>
+          <div id="heroName" class="hero-name">-</div>
+          <div id="heroThickness" class="hero-thickness">-</div>
+          <div id="heroNote" class="hero-note hidden"></div>
         </div>
-        <div id="heroPackBox" class="hero-pack-box" title="タップして入数を仮変更または紐づけ修正">
+        <div class="hero-pack-box">
           <div class="hero-pack-label">入数</div>
           <div id="heroPackQty" class="hero-pack-val">0</div>
-          <div id="heroPackUnit" class="hero-pack-unit">枚/箱</div>
+          <div class="hero-pack-unit">枚/箱</div>
         </div>
       </div>
 
       <div id="heroIdleMsg" class="hero-idle-msg">
-        下のカメラでQR・バーコードを読み取るか、専用部品CDを手入力してください。
+        QRコードを読み取ると、ここに「品名・紙厚・入数」が大きく表示されます。
       </div>
     </section>
 
-    <!-- Camera & Manual Input Card -->
+    <!-- Box Count Input & Registration Card -->
     <section class="card">
       <div class="section-title">
-        <span>📷 スキャン・コード入力</span>
-        <span id="detectorCapabilityText" class="muted-note">確認中...</span>
-      </div>
-
-      <div class="camera-controls">
-        <button type="button" id="toggleCameraBtn" class="btn btn-primary" style="flex:1;">📷 カメラ起動</button>
-        <button type="button" id="torchBtn" class="btn hidden">🔦 ライト</button>
-        <button type="button" id="photoScanBtn" class="btn">📸 写真で読取</button>
-      </div>
-
-      <div id="cameraViewport" class="camera-viewport">
-        <video id="cameraVideo" playsinline muted class="hidden"></video>
-        <div id="cameraPlaceholder" class="camera-placeholder">
-          「📷 カメラ起動」を押すとスキャンを開始します<br>
-          <small>QRコード優先 / 非検出時はCODE39バーコードを自動読取</small>
-        </div>
-        <div id="scanReticle" class="scan-reticle hidden">
-          <div class="scan-frame">
-            <div class="scan-line"></div>
-          </div>
-        </div>
-        <div id="scanModeBadge" class="scan-mode-badge hidden">QR優先スキャン中</div>
-      </div>
-
-      <div class="manual-row">
-        <input type="text" id="manualCodeInput" class="text-input" placeholder="専用部品CDを手入力 / 検索 (例: 52Q3174101)" autocomplete="off" autocapitalize="characters">
-        <button type="button" id="manualSubmitBtn" class="btn btn-dark" style="min-width:76px;">照合</button>
-      </div>
-      <div id="manualAutocomplete" class="autocomplete-list"></div>
-    </section>
-
-    <!-- Box Count & Registration Card -->
-    <section class="card">
-      <div class="section-title">
-        <span>📦 箱数入力・登録</span>
-        <button type="button" id="toggleTenkeyBtn" class="btn btn-sm">🔢 テンキー表示/非表示</button>
+        <span>📦 箱数入力・登録（記憶）</span>
+        <span id="liveLogTotalMini" class="muted-note" style="font-weight:800;">累計: 0箱 / 0枚</span>
       </div>
 
       <div class="preset-grid" id="presetGrid">
@@ -1067,58 +937,30 @@
         <button type="button" class="preset-btn" data-val="6">6<span>箱</span></button>
       </div>
 
-      <div class="box-display-row">
-        <div class="box-num-wrap">
-          <span class="muted-note" style="font-weight:800;">入力箱数:</span>
-          <span id="boxCountDisplay" class="box-num-val empty">-</span>
+      <div class="box-input-row">
+        <div class="box-input-wrap">
+          <label for="boxCountInput" style="font-weight:800; white-space:nowrap;">箱数:</label>
+          <input type="number" id="boxCountInput" class="box-number-input" min="1" max="9999" inputmode="numeric" placeholder="0">
           <span style="font-weight:800;">箱</span>
         </div>
         <div class="box-total-preview">
-          <div class="lbl">計算合計枚数</div>
+          <div class="lbl">合計枚数</div>
           <div id="totalSheetPreview" class="val">0 枚</div>
         </div>
       </div>
 
-      <div id="tenkeyPanel" class="tenkey-toggle-wrap">
-        <div class="tenkey-grid">
-          <button type="button" class="tk-btn" data-tk="7">7</button>
-          <button type="button" class="tk-btn" data-tk="8">8</button>
-          <button type="button" class="tk-btn" data-tk="9">9</button>
-          <button type="button" class="tk-btn muted" data-tk="back">⌫</button>
-          <button type="button" class="tk-btn" data-tk="4">4</button>
-          <button type="button" class="tk-btn" data-tk="5">5</button>
-          <button type="button" class="tk-btn" data-tk="6">6</button>
-          <button type="button" class="tk-btn muted" data-tk="clear">C</button>
-          <button type="button" class="tk-btn" data-tk="1">1</button>
-          <button type="button" class="tk-btn" data-tk="2">2</button>
-          <button type="button" class="tk-btn" data-tk="3">3</button>
-          <button type="button" class="tk-btn muted" data-tk="0">0</button>
-        </div>
-      </div>
-
       <div class="register-actions">
-        <button type="button" id="registerBtn" class="btn btn-success btn-register-main" disabled>✓ 登録して次のパレットへ</button>
+        <button type="button" id="registerBtn" class="btn btn-success btn-register-main" disabled>✓ 登録（記憶）して次へ</button>
         <button type="button" id="registerRepeatBtn" class="btn btn-register-repeat" disabled>↻ 前回と同じ箱数で登録 (未記録)</button>
       </div>
     </section>
 
-    <!-- Export & Cumulative Log Card -->
+    <!-- Footer Master & Log Reset Controls -->
     <section class="card">
-      <div class="section-title">
-        <span>📊 棚卸データ出力・累積一覧</span>
-        <button type="button" id="clearLogsBtn" class="btn btn-sm btn-danger">全ログ消去</button>
-      </div>
-
-      <div class="export-grid">
-        <button type="button" id="exportRawCsvBtn" class="btn btn-primary">📥 生ログCSV</button>
-        <button type="button" id="exportSummaryCsvBtn" class="btn btn-primary">📊 品種別集計CSV</button>
-        <button type="button" id="exportLinkedCsvBtn" class="btn btn-warning full-span">💾 紐づけ済みマスターCSVを出力</button>
-      </div>
-
-      <div class="summary-strip">
+      <div class="summary-strip" style="margin-bottom:10px;">
         <div>
-          <div class="k">パレット数</div>
-          <div id="sumPallets" class="v">0</div>
+          <div class="k">登録件数</div>
+          <div id="sumCount" class="v">0</div>
         </div>
         <div>
           <div class="k">総箱数</div>
@@ -1130,91 +972,90 @@
         </div>
       </div>
 
-      <div class="log-actions-bar">
-        <span id="logCountInfo" class="muted-note" style="font-weight:700;">登録履歴: 0件</span>
-        <button type="button" id="undoLastBtn" class="btn btn-sm btn-danger" disabled>↩ 直前の取り消し</button>
+      <div class="footer-tools">
+        <button type="button" id="refreshMasterBtn" class="btn">🔄 master.csv 更新</button>
+        <button type="button" id="manualMasterFileBtn" class="btn">📁 CSV手動読込</button>
+        <button type="button" id="resetLogsBtn" class="btn btn-danger full-span">🗑 棚卸ログをリセット（履歴消去）</button>
       </div>
-
-      <div id="logList" class="log-list">
-        <div class="muted-note" style="text-align:center; padding:16px 0;">まだ登録データはありません。</div>
-      </div>
+      <input type="file" id="manualMasterFileInput" accept=".csv,text/csv" class="hidden">
     </section>
   </main>
 
-  <!-- Modal 1: Link Code to Master Product -->
-  <div id="linkModal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <!-- Modal 1: Startup Master Update Prompt -->
+  <div id="startupModal" class="modal-backdrop centered open" role="dialog" aria-modal="true">
     <div class="modal-sheet">
       <div class="modal-header">
-        <div class="modal-title">品種を紐づける: <span id="linkModalCode" style="color:#38bdf8;font-family:monospace;"></span></div>
-        <button type="button" id="closeLinkModalBtn" class="icon-btn">✕</button>
+        <div class="modal-title">BoardQR 起動確認</div>
       </div>
       <div class="modal-body">
-        <div id="linkNoMasterAlert" class="alert-box hidden">
-          <span>マスターCSV（325件）が未読込です。</span>
-          <button type="button" id="linkLoadMasterBtn" class="btn btn-sm btn-dark">📂 マスター読込</button>
+        <div style="font-size:1.12rem; font-weight:900; color:#0f172a;">
+          品種マスターファイルを更新しますか？
         </div>
-
-        <div>
-          <div class="section-title" style="margin-bottom:4px;">1. グレード絞り込み</div>
-          <div id="gradeFilterChips" class="chip-row"></div>
+        <div id="startupMasterInfo" class="startup-info-box">
+          確認中...
         </div>
-
-        <div>
-          <div class="section-title" style="margin-bottom:4px;">カテゴリ / キーワード検索</div>
-          <div id="catFilterChips" class="chip-row" style="margin-bottom:6px;"></div>
-          <input type="text" id="masterPickSearch" class="text-input" placeholder="厚み・仕様で絞り込み (例: 25t, ミミツキ)">
-        </div>
-
-        <div>
-          <div class="section-title" style="margin-bottom:4px;">
-            <span>2. 厚み・仕様をタップして選択</span>
-            <span id="pickResultCount" class="muted-note">0件</span>
-          </div>
-          <div id="masterPickList" class="master-pick-list"></div>
-        </div>
-
-        <div class="pack-edit-box">
-          <div class="section-title" style="margin-bottom:0;">3. 入数・詳細の入力 / 修正</div>
-          <div class="pack-input-row">
-            <label for="linkPackInput" style="font-weight:800;">入数:</label>
-            <button type="button" id="linkPackMinus" class="btn btn-sm">-1</button>
-            <input type="number" id="linkPackInput" class="pack-input" min="0" max="9999" inputmode="numeric" value="1">
-            <button type="button" id="linkPackPlus" class="btn btn-sm">+1</button>
-            <span style="font-weight:700;">枚/箱</span>
-          </div>
-          <div class="chip-row" id="packQuickChips">
-            <button type="button" class="chip" data-pack="1">1枚</button>
-            <button type="button" class="chip" data-pack="2">2枚</button>
-            <button type="button" class="chip" data-pack="4">4枚</button>
-            <button type="button" class="chip" data-pack="5">5枚</button>
-            <button type="button" class="chip" data-pack="6">6枚</button>
-            <button type="button" class="chip" data-pack="8">8枚</button>
-            <button type="button" class="chip" data-pack="10">10枚</button>
-            <button type="button" class="chip" data-pack="12">12枚</button>
-            <button type="button" class="chip" data-pack="20">20枚</button>
-          </div>
-          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px;">
-            <input type="text" id="linkVarietyInput" class="text-input" placeholder="品種 (例: 1500P)">
-            <input type="text" id="linkDetailInput" class="text-input" placeholder="詳細 (例: 通常 25t)">
-          </div>
+        <div class="muted-note">
+          ※「はい」で最新の <code>./master.csv</code> を読み込みます。過去の棚卸ログ（カウント履歴）は消えません。
         </div>
       </div>
       <div class="modal-footer">
-        <button type="button" id="saveLinkBtn" class="btn btn-success" style="flex:2; min-height:48px;">✓ この品種で紐づけて選択</button>
-        <button type="button" id="skipLinkBtn" class="btn btn-warning" style="flex:1; min-height:48px;">未登録で進む</button>
+        <button type="button" id="startupYesBtn" class="btn btn-primary" style="flex:1; min-height:52px; font-size:1.05rem;">はい（更新して開始）</button>
+        <button type="button" id="startupNoBtn" class="btn" style="flex:1; min-height:52px; font-size:1.05rem;">いいえ（そのまま開始）</button>
       </div>
     </div>
   </div>
 
-  <!-- Modal 2: Edit Box Count -->
-  <div id="editBoxModal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <!-- Modal 2: Breakdown (内訳) Modal -->
+  <div id="breakdownModal" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-sheet">
       <div class="modal-header">
-        <div class="modal-title">箱数の修正</div>
-        <button type="button" id="closeEditBoxBtn" class="icon-btn">✕</button>
+        <div class="modal-title">📋 棚卸し内訳</div>
+        <button type="button" id="closeBreakdownBtn" class="icon-btn">✕</button>
       </div>
       <div class="modal-body">
-        <div id="editBoxTargetInfo" style="font-weight:800; font-size:0.95rem;"></div>
+        <div class="summary-strip">
+          <div>
+            <div class="k">登録件数</div>
+            <div id="bdSumCount" class="v">0</div>
+          </div>
+          <div>
+            <div class="k">総箱数</div>
+            <div id="bdSumBoxes" class="v">0</div>
+          </div>
+          <div>
+            <div class="k">総枚数</div>
+            <div id="bdSumSheets" class="v">0</div>
+          </div>
+        </div>
+
+        <div class="tab-row">
+          <button type="button" id="tabHistoryBtn" class="tab-btn active">履歴一覧（修正・削除）</button>
+          <button type="button" id="tabSummaryBtn" class="tab-btn">品種・紙厚別 集計</button>
+        </div>
+
+        <div id="bdHistoryActions" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <span id="bdListCountText" class="muted-note" style="font-weight:700;">0件</span>
+          <button type="button" id="undoLastBtn" class="btn btn-sm btn-danger" disabled>↩ 直前の取り消し</button>
+        </div>
+
+        <div id="bdListContainer" class="log-list"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="bdExportCsvBtn" class="btn btn-primary" style="flex:1;">📥 変換 (CSV出力)</button>
+        <button type="button" id="closeBreakdownFooterBtn" class="btn" style="min-width:96px;">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Edit Entry Modal -->
+  <div id="editEntryModal" class="modal-backdrop centered" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div class="modal-title">登録内容の修正</div>
+        <button type="button" id="closeEditEntryBtn" class="icon-btn">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="editEntryInfo" style="font-weight:800; font-size:0.95rem;"></div>
         <div class="preset-grid" id="editBoxPresetGrid">
           <button type="button" class="preset-btn" data-eb="1">1<span>箱</span></button>
           <button type="button" class="preset-btn" data-eb="2">2<span>箱</span></button>
@@ -1224,32 +1065,22 @@
           <button type="button" class="preset-btn" data-eb="6">6<span>箱</span></button>
         </div>
         <div class="pack-input-row">
-          <label for="editBoxInput" style="font-weight:800;">箱数:</label>
-          <input type="number" id="editBoxInput" class="pack-input" min="1" max="9999" inputmode="numeric">
+          <label for="editBoxInput" style="font-weight:800; min-width:54px;">箱数:</label>
+          <input type="number" id="editBoxInput" class="box-number-input" min="1" max="9999" inputmode="numeric">
           <span style="font-weight:700;">箱</span>
+        </div>
+        <div class="pack-input-row">
+          <label for="editPackInput" style="font-weight:800; min-width:54px;">入数:</label>
+          <input type="number" id="editPackInput" class="box-number-input" min="0" max="9999" inputmode="numeric" style="font-size:1.25rem; min-height:44px;">
+          <span style="font-weight:700;">枚/箱</span>
+        </div>
+        <div>
+          <label for="editNoteInput" class="muted-note" style="font-weight:800; display:block; margin-bottom:4px;">備考:</label>
+          <input type="text" id="editNoteInput" class="text-input" placeholder="備考（任意）">
         </div>
       </div>
       <div class="modal-footer">
-        <button type="button" id="saveEditBoxBtn" class="btn btn-primary" style="flex:1; min-height:48px;">✓ 修正を保存</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal 3: Linked Code Search & Manager -->
-  <div id="searchModal" class="modal-backdrop" role="dialog" aria-modal="true">
-    <div class="modal-sheet">
-      <div class="modal-header">
-        <div class="modal-title">紐づけ済みコード検索・管理</div>
-        <button type="button" id="closeSearchModalBtn" class="icon-btn">✕</button>
-      </div>
-      <div class="modal-body">
-        <input type="text" id="linkedSearchInput" class="text-input" placeholder="専用部品CD・品種・詳細で検索...">
-        <div id="linkedSearchCount" class="muted-note"></div>
-        <div id="linkedSearchList" class="log-list" style="max-height:52vh; overflow-y:auto;"></div>
-      </div>
-      <div class="modal-footer">
-        <button type="button" id="clearLinkedBtn" class="btn btn-danger btn-sm">紐づけ全消去</button>
-        <button type="button" id="closeSearchFooterBtn" class="btn" style="margin-left:auto;">閉じる</button>
+        <button type="button" id="saveEditEntryBtn" class="btn btn-primary" style="flex:1; min-height:48px;">✓ 修正を保存</button>
       </div>
     </div>
   </div>
@@ -1265,28 +1096,32 @@
       // Storage Keys & State
       // ============================================================
       const STORAGE_KEYS = {
-        PRODUCT_MASTER: 'boardqr_product_master_v1',
-        LINKED_MASTER: 'boardqr_linked_master_v1',
-        LOGS: 'boardqr_logs_v1',
-        LAST_BOX: 'boardqr_last_box_v1',
-        SETTINGS: 'boardqr_settings_v1'
+        MASTER: 'boardqr_master_v2',
+        UNREGISTERED_ALIASES: 'boardqr_unreg_aliases_v2',
+        LOGS: 'boardqr_logs_v2',
+        LAST_BOX: 'boardqr_last_box_v2',
+        SETTINGS: 'boardqr_settings_v2'
       };
 
+      const JSQR_CDN = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js';
+
       const state = {
-        productMaster: [],       // [{ sortOrder, specGroup, category, thickness, unit, isActive, note, defaultPack }]
-        masterMeta: null,        // { fileName, loadedAt, count }
-        linkedMap: {},           // { [code]: { code, variety, detail, packQty, specGroup, category, thickness, unit, updatedAt } }
-        logs: [],                // [{ id, timestamp, code, variety, detail, packQty, boxCount, totalQty, unregistered }]
+        masterMap: {},           // { [code]: { code, name, thickness, packQty, note } }
+        masterMeta: null,        // { source, updatedAt, count }
+        unregAliases: {},        // { [code]: "未登録1" }
+        logs: [],                // [{ id, timestamp, code, name, thickness, packQty, boxCount, totalQty, note, unregistered }]
         lastBoxCount: null,
         settings: { soundEnabled: true },
 
-        // Active scan/selection state
+        // Active scanned/selected item
         currentCode: '',
-        currentItem: null,       // null or { code, variety, detail, packQty, specGroup, category, thickness, unit, unregistered }
-        boxCountStr: '',
-        replaceNextDigit: false,
+        currentItem: null,
 
-        // Camera state
+        // Breakdown modal state
+        breakdownTab: 'history', // 'history' | 'summary'
+        editingLogId: null,
+
+        // Camera & decoder state
         stream: null,
         scanning: false,
         cameraUsed: false,
@@ -1297,18 +1132,11 @@
         hasBarcodeDetector: false,
         supportsQrNative: false,
         supportsC39Native: false,
+        jsQrLoading: false,
         lastScannedCode: '',
         lastScannedAt: 0,
         c39Candidate: '',
-        c39CandidateHits: 0,
-
-        // Modal states
-        linkingCode: '',
-        linkingLogId: null,      // if linking retroactively from a log row
-        selectedGrade: 'ALL',
-        selectedCategory: 'ALL',
-        selectedMasterIdx: -1,
-        editingLogId: null
+        c39CandidateHits: 0
       };
 
       // ============================================================
@@ -1316,93 +1144,75 @@
       // ============================================================
       const el = {
         masterStatusPill: document.getElementById('masterStatusPill'),
-        linkedStatusPill: document.getElementById('linkedStatusPill'),
         soundToggleBtn: document.getElementById('soundToggleBtn'),
-        loadMasterBtn: document.getElementById('loadMasterBtn'),
-        reloadLinkedBtn: document.getElementById('reloadLinkedBtn'),
-        openSearchModalBtn: document.getElementById('openSearchModalBtn'),
-        masterFileInput: document.getElementById('masterFileInput'),
-        linkedFileInput: document.getElementById('linkedFileInput'),
-        photoScanInput: document.getElementById('photoScanInput'),
-
-        heroCard: document.getElementById('heroCard'),
-        heroCode: document.getElementById('heroCode'),
-        heroStateTag: document.getElementById('heroStateTag'),
-        editLinkBtn: document.getElementById('editLinkBtn'),
-        heroDetails: document.getElementById('heroDetails'),
-        heroVariety: document.getElementById('heroVariety'),
-        heroDetail: document.getElementById('heroDetail'),
-        heroPackBox: document.getElementById('heroPackBox'),
-        heroPackQty: document.getElementById('heroPackQty'),
-        heroPackUnit: document.getElementById('heroPackUnit'),
-        heroIdleMsg: document.getElementById('heroIdleMsg'),
+        openBreakdownBtn: document.getElementById('openBreakdownBtn'),
+        exportCsvBtn: document.getElementById('exportCsvBtn'),
 
         detectorCapabilityText: document.getElementById('detectorCapabilityText'),
-        toggleCameraBtn: document.getElementById('toggleCameraBtn'),
-        torchBtn: document.getElementById('torchBtn'),
-        photoScanBtn: document.getElementById('photoScanBtn'),
         cameraVideo: document.getElementById('cameraVideo'),
         cameraPlaceholder: document.getElementById('cameraPlaceholder'),
         scanReticle: document.getElementById('scanReticle'),
         scanModeBadge: document.getElementById('scanModeBadge'),
-        scanCanvas: document.getElementById('scanCanvas'),
-
+        toggleCameraBtn: document.getElementById('toggleCameraBtn'),
+        torchBtn: document.getElementById('torchBtn'),
+        photoScanBtn: document.getElementById('photoScanBtn'),
+        photoScanInput: document.getElementById('photoScanInput'),
         manualCodeInput: document.getElementById('manualCodeInput'),
         manualSubmitBtn: document.getElementById('manualSubmitBtn'),
-        manualAutocomplete: document.getElementById('manualAutocomplete'),
+        scanCanvas: document.getElementById('scanCanvas'),
 
+        heroCard: document.getElementById('heroCard'),
+        heroCode: document.getElementById('heroCode'),
+        heroStateTag: document.getElementById('heroStateTag'),
+        heroDetails: document.getElementById('heroDetails'),
+        heroName: document.getElementById('heroName'),
+        heroThickness: document.getElementById('heroThickness'),
+        heroNote: document.getElementById('heroNote'),
+        heroPackQty: document.getElementById('heroPackQty'),
+        heroIdleMsg: document.getElementById('heroIdleMsg'),
+
+        liveLogTotalMini: document.getElementById('liveLogTotalMini'),
         presetGrid: document.getElementById('presetGrid'),
-        boxCountDisplay: document.getElementById('boxCountDisplay'),
+        boxCountInput: document.getElementById('boxCountInput'),
         totalSheetPreview: document.getElementById('totalSheetPreview'),
-        toggleTenkeyBtn: document.getElementById('toggleTenkeyBtn'),
-        tenkeyPanel: document.getElementById('tenkeyPanel'),
         registerBtn: document.getElementById('registerBtn'),
         registerRepeatBtn: document.getElementById('registerRepeatBtn'),
 
-        exportRawCsvBtn: document.getElementById('exportRawCsvBtn'),
-        exportSummaryCsvBtn: document.getElementById('exportSummaryCsvBtn'),
-        exportLinkedCsvBtn: document.getElementById('exportLinkedCsvBtn'),
-        clearLogsBtn: document.getElementById('clearLogsBtn'),
-        sumPallets: document.getElementById('sumPallets'),
+        sumCount: document.getElementById('sumCount'),
         sumBoxes: document.getElementById('sumBoxes'),
         sumSheets: document.getElementById('sumSheets'),
-        logCountInfo: document.getElementById('logCountInfo'),
+        refreshMasterBtn: document.getElementById('refreshMasterBtn'),
+        manualMasterFileBtn: document.getElementById('manualMasterFileBtn'),
+        manualMasterFileInput: document.getElementById('manualMasterFileInput'),
+        resetLogsBtn: document.getElementById('resetLogsBtn'),
+
+        startupModal: document.getElementById('startupModal'),
+        startupMasterInfo: document.getElementById('startupMasterInfo'),
+        startupYesBtn: document.getElementById('startupYesBtn'),
+        startupNoBtn: document.getElementById('startupNoBtn'),
+
+        breakdownModal: document.getElementById('breakdownModal'),
+        closeBreakdownBtn: document.getElementById('closeBreakdownBtn'),
+        closeBreakdownFooterBtn: document.getElementById('closeBreakdownFooterBtn'),
+        bdSumCount: document.getElementById('bdSumCount'),
+        bdSumBoxes: document.getElementById('bdSumBoxes'),
+        bdSumSheets: document.getElementById('bdSumSheets'),
+        tabHistoryBtn: document.getElementById('tabHistoryBtn'),
+        tabSummaryBtn: document.getElementById('tabSummaryBtn'),
+        bdHistoryActions: document.getElementById('bdHistoryActions'),
+        bdListCountText: document.getElementById('bdListCountText'),
         undoLastBtn: document.getElementById('undoLastBtn'),
-        logList: document.getElementById('logList'),
+        bdListContainer: document.getElementById('bdListContainer'),
+        bdExportCsvBtn: document.getElementById('bdExportCsvBtn'),
 
-        linkModal: document.getElementById('linkModal'),
-        linkModalCode: document.getElementById('linkModalCode'),
-        closeLinkModalBtn: document.getElementById('closeLinkModalBtn'),
-        linkNoMasterAlert: document.getElementById('linkNoMasterAlert'),
-        linkLoadMasterBtn: document.getElementById('linkLoadMasterBtn'),
-        gradeFilterChips: document.getElementById('gradeFilterChips'),
-        catFilterChips: document.getElementById('catFilterChips'),
-        masterPickSearch: document.getElementById('masterPickSearch'),
-        pickResultCount: document.getElementById('pickResultCount'),
-        masterPickList: document.getElementById('masterPickList'),
-        linkPackMinus: document.getElementById('linkPackMinus'),
-        linkPackInput: document.getElementById('linkPackInput'),
-        linkPackPlus: document.getElementById('linkPackPlus'),
-        packQuickChips: document.getElementById('packQuickChips'),
-        linkVarietyInput: document.getElementById('linkVarietyInput'),
-        linkDetailInput: document.getElementById('linkDetailInput'),
-        saveLinkBtn: document.getElementById('saveLinkBtn'),
-        skipLinkBtn: document.getElementById('skipLinkBtn'),
-
-        editBoxModal: document.getElementById('editBoxModal'),
-        closeEditBoxBtn: document.getElementById('closeEditBoxBtn'),
-        editBoxTargetInfo: document.getElementById('editBoxTargetInfo'),
+        editEntryModal: document.getElementById('editEntryModal'),
+        closeEditEntryBtn: document.getElementById('closeEditEntryBtn'),
+        editEntryInfo: document.getElementById('editEntryInfo'),
         editBoxPresetGrid: document.getElementById('editBoxPresetGrid'),
         editBoxInput: document.getElementById('editBoxInput'),
-        saveEditBoxBtn: document.getElementById('saveEditBoxBtn'),
-
-        searchModal: document.getElementById('searchModal'),
-        closeSearchModalBtn: document.getElementById('closeSearchModalBtn'),
-        closeSearchFooterBtn: document.getElementById('closeSearchFooterBtn'),
-        linkedSearchInput: document.getElementById('linkedSearchInput'),
-        linkedSearchCount: document.getElementById('linkedSearchCount'),
-        linkedSearchList: document.getElementById('linkedSearchList'),
-        clearLinkedBtn: document.getElementById('clearLinkedBtn'),
+        editPackInput: document.getElementById('editPackInput'),
+        editNoteInput: document.getElementById('editNoteInput'),
+        saveEditEntryBtn: document.getElementById('saveEditEntryBtn'),
 
         toast: document.getElementById('toast')
       };
@@ -1415,13 +1225,20 @@
         el.toast.textContent = msg;
         el.toast.className = 'toast show ' + (type === 'success' ? 'success' : type === 'warn' ? 'warn' : type === 'error' ? 'error' : '');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => {
-          el.toast.classList.remove('show');
-        }, 2600);
+        toastTimer = setTimeout(() => el.toast.classList.remove('show'), 2700);
       }
 
       let audioCtx = null;
-      function playBeep(freq = 1320, durationMs = 90) {
+      function unlockAudio() {
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          if (!audioCtx) audioCtx = new Ctx();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+        } catch (_) {}
+      }
+
+      function playBeep(freq = 1680, durationMs = 85) {
         if (!state.settings.soundEnabled) return;
         try {
           const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -1432,7 +1249,7 @@
           const gain = audioCtx.createGain();
           osc.type = 'sine';
           osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-          gain.gain.setValueAtTime(0.16, audioCtx.currentTime);
+          gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
           gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + durationMs / 1000);
           osc.connect(gain);
           gain.connect(audioCtx.destination);
@@ -1450,10 +1267,8 @@
       function normalizeCode(raw) {
         if (raw == null) return '';
         let s = String(raw).trim();
-        // Full-width ASCII to half-width
         s = s.replace(/[！-～]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0));
         s = s.replace(/[\r\n\t\s]+/g, '');
-        // Strip CODE39 start/stop asterisks if present
         if (s.length >= 2 && s.startsWith('*') && s.endsWith('*')) {
           s = s.slice(1, -1);
         }
@@ -1480,35 +1295,16 @@
           .replace(/"/g, '&quot;');
       }
 
-      function extractPackFromText(text) {
-        const m = String(text || '').match(/(\d+)\s*枚入/);
-        if (m) {
-          const n = parseInt(m[1], 10);
-          if (n > 0) return n;
-        }
-        return 1;
-      }
-
-      function buildDetailString(category, thickness) {
-        const cat = String(category || '').trim();
-        const thick = String(thickness || '').trim();
-        if (!cat) return thick;
-        if (!thick) return cat;
-        if (cat === '通常') return `通常 ${thick}`;
-        if (thick.includes(cat)) return thick;
-        return `${cat} ${thick}`;
-      }
-
       // ============================================================
       // LocalStorage Persistence
       // ============================================================
       function saveToStorage() {
         try {
-          localStorage.setItem(STORAGE_KEYS.PRODUCT_MASTER, JSON.stringify({
+          localStorage.setItem(STORAGE_KEYS.MASTER, JSON.stringify({
             meta: state.masterMeta,
-            rows: state.productMaster
+            map: state.masterMap
           }));
-          localStorage.setItem(STORAGE_KEYS.LINKED_MASTER, JSON.stringify(state.linkedMap));
+          localStorage.setItem(STORAGE_KEYS.UNREGISTERED_ALIASES, JSON.stringify(state.unregAliases));
           localStorage.setItem(STORAGE_KEYS.LOGS, JSON.stringify(state.logs));
           if (state.lastBoxCount != null) {
             localStorage.setItem(STORAGE_KEYS.LAST_BOX, String(state.lastBoxCount));
@@ -1516,30 +1312,30 @@
             localStorage.removeItem(STORAGE_KEYS.LAST_BOX);
           }
           localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(state.settings));
-        } catch (err) {
-          showToast('保存容量エラー: localStorageを確認してください', 'error');
+        } catch (_) {
+          showToast('端末ストレージへの保存に失敗しました', 'error');
         }
       }
 
       function loadFromStorage() {
         try {
-          const pmRaw = localStorage.getItem(STORAGE_KEYS.PRODUCT_MASTER);
-          if (pmRaw) {
-            const pm = JSON.parse(pmRaw);
-            if (Array.isArray(pm.rows)) {
-              state.productMaster = pm.rows;
-              state.masterMeta = pm.meta || { fileName: '保存済マスター', count: pm.rows.length };
+          const mRaw = localStorage.getItem(STORAGE_KEYS.MASTER);
+          if (mRaw) {
+            const parsed = JSON.parse(mRaw);
+            if (parsed && parsed.map && typeof parsed.map === 'object') {
+              state.masterMap = parsed.map;
+              state.masterMeta = parsed.meta || null;
             }
           }
-          const lmRaw = localStorage.getItem(STORAGE_KEYS.LINKED_MASTER);
-          if (lmRaw) {
-            const lm = JSON.parse(lmRaw);
-            if (lm && typeof lm === 'object') state.linkedMap = lm;
+          const uRaw = localStorage.getItem(STORAGE_KEYS.UNREGISTERED_ALIASES);
+          if (uRaw) {
+            const u = JSON.parse(uRaw);
+            if (u && typeof u === 'object') state.unregAliases = u;
           }
           const logsRaw = localStorage.getItem(STORAGE_KEYS.LOGS);
           if (logsRaw) {
-            const logs = JSON.parse(logsRaw);
-            if (Array.isArray(logs)) state.logs = logs;
+            const l = JSON.parse(logsRaw);
+            if (Array.isArray(l)) state.logs = l;
           }
           const lastBoxRaw = localStorage.getItem(STORAGE_KEYS.LAST_BOX);
           if (lastBoxRaw) {
@@ -1555,8 +1351,20 @@
       }
 
       // ============================================================
-      // CSV Parsing & Export (UTF-8 BOM + Shift_JIS Decode Fallback)
+      // CSV Parsing, Fetching ./master.csv & Export
       // ============================================================
+      function decodeBufferSmart(buf) {
+        try {
+          return new TextDecoder('utf-8', { fatal: true }).decode(buf);
+        } catch (_) {
+          try {
+            return new TextDecoder('shift_jis').decode(buf);
+          } catch (__) {
+            return new TextDecoder('utf-8').decode(buf);
+          }
+        }
+      }
+
       function parseCsvText(text) {
         const clean = text.replace(/^\uFEFF/, '');
         const rows = [];
@@ -1606,19 +1414,6 @@
         return rows.filter((r) => r.some((cell) => String(cell).trim() !== ''));
       }
 
-      async function readFileSmartText(file) {
-        const buf = await file.arrayBuffer();
-        try {
-          return new TextDecoder('utf-8', { fatal: true }).decode(buf);
-        } catch (_) {
-          try {
-            return new TextDecoder('shift_jis').decode(buf);
-          } catch (__) {
-            return new TextDecoder('utf-8').decode(buf);
-          }
-        }
-      }
-
       function normalizeHeaderName(h) {
         return String(h || '')
           .replace(/^\uFEFF/, '')
@@ -1645,162 +1440,58 @@
         return '';
       }
 
-      function importProductMasterCsv(text, fileName) {
+      function parseAndApplyMasterCsv(text, sourceLabel) {
         const rows = parseCsvText(text);
         if (rows.length < 2) {
-          throw new Error('CSVに行データがありません');
-        }
-        const headers = rows[0];
-        const idxMap = buildHeaderIndexMap(headers);
-
-        const parsedMaster = [];
-        let linkedImported = 0;
-
-        for (let i = 1; i < rows.length; i++) {
-          const r = rows[i];
-          const sortOrderStr = pickCol(r, idxMap, ['sort_order', '並順', 'no', 'seq']);
-          const specGroup = pickCol(r, idxMap, ['spec_group', 'グレード', '品種', 'grade']);
-          let category = pickCol(r, idxMap, ['category', 'カテゴリ', '区分']);
-          let thickness = pickCol(r, idxMap, ['thickness', '厚み・仕様', '厚み仕様', '仕様']);
-          const thicknessT = pickCol(r, idxMap, ['厚み(T)', '厚みt', '板厚']);
-          const unit = pickCol(r, idxMap, ['unit', '単位']) || '枚';
-          const isActiveStr = pickCol(r, idxMap, ['is_active', '有効']);
-          const note = pickCol(r, idxMap, ['note', '備考']);
-
-          // Support code columns if the loaded CSV happens to include linked codes too
-          const codeRaw = pickCol(r, idxMap, ['専用部品CD', '部品CD', 'code', 'cd', 'qr']);
-          const detailCol = pickCol(r, idxMap, ['詳細', 'detail']);
-          const packCol = pickCol(r, idxMap, ['入数', 'pack_qty', 'packqty']);
-
-          if (!thickness && thicknessT) {
-            thickness = thicknessT;
-          } else if (!category && thickness && thicknessT) {
-            const knownCats = ['通常', 'ミミツキ', '研削品', '表面加工', '研磨', '特殊'];
-            if (knownCats.includes(thickness) || (!/\d/.test(thickness) && /\d/.test(thicknessT))) {
-              category = thickness;
-              thickness = thicknessT;
-            }
-          }
-          if (!category && thickness) {
-            if (thickness.includes('ミミツキ')) category = 'ミミツキ';
-            else if (thickness.includes('研削') || thickness.includes('ケンサク')) category = '研削品';
-            else if (thickness.includes('表面加工')) category = '表面加工';
-            else if (thickness.includes('研磨')) category = '研磨';
-            else if (thickness.includes('試作') || thickness.includes('クラック') || thickness.includes('ソリ')) category = '特殊';
-            else category = '通常';
-          }
-
-          if (isActiveStr === '0' || isActiveStr.toLowerCase() === 'false') {
-            continue;
-          }
-
-          if (specGroup && (thickness || detailCol)) {
-            const thickVal = thickness || detailCol;
-            const defaultPack = packCol ? (parseInt(packCol, 10) || extractPackFromText(thickVal)) : extractPackFromText(thickVal);
-            parsedMaster.push({
-              sortOrder: parseInt(sortOrderStr, 10) || i,
-              specGroup,
-              category: category || '通常',
-              thickness: thickVal,
-              unit,
-              note,
-              defaultPack
-            });
-          }
-
-          if (codeRaw) {
-            const code = normalizeCode(codeRaw);
-            if (code) {
-              const packQty = Math.max(0, parseInt(packCol, 10) || extractPackFromText(thickness || detailCol));
-              const variety = specGroup || pickCol(r, idxMap, ['品種']) || '未設定';
-              const detail = detailCol || buildDetailString(category, thickness);
-              state.linkedMap[code] = {
-                code,
-                variety,
-                detail,
-                packQty,
-                specGroup: specGroup || variety,
-                category: category || '',
-                thickness: thickness || detail,
-                unit: unit || '枚',
-                updatedAt: new Date().toISOString()
-              };
-              linkedImported++;
-            }
-          }
-        }
-
-        if (parsedMaster.length === 0 && linkedImported === 0) {
-          throw new Error('対応する列（spec_group / グレード 等）が見つかりませんでした');
-        }
-
-        if (parsedMaster.length > 0) {
-          state.productMaster = parsedMaster;
-          state.masterMeta = {
-            fileName: fileName || 'master.csv',
-            loadedAt: new Date().toISOString(),
-            count: parsedMaster.length
-          };
-        }
-
-        saveToStorage();
-        renderAll();
-        return { masterCount: parsedMaster.length, linkedCount: linkedImported };
-      }
-
-      function importLinkedMasterCsv(text) {
-        const rows = parseCsvText(text);
-        if (rows.length < 2) {
-          throw new Error('紐づけCSVに行データがありません');
+          throw new Error('master.csv にデータ行がありません');
         }
         const idxMap = buildHeaderIndexMap(rows[0]);
-        let added = 0;
-        let updated = 0;
+
+        const nextMap = {};
+        let count = 0;
 
         for (let i = 1; i < rows.length; i++) {
           const r = rows[i];
-          const codeRaw = pickCol(r, idxMap, ['専用部品CD', '部品CD', 'code', 'cd']);
+          const codeRaw = pickCol(r, idxMap, ['専用部品CD', '部品CD', 'コード', 'code', 'cd', 'qr']);
           const code = normalizeCode(codeRaw);
           if (!code) continue;
 
-          const variety = pickCol(r, idxMap, ['品種', 'グレード', 'spec_group']) || '未設定';
-          const specGroup = pickCol(r, idxMap, ['グレード', 'spec_group', '品種']) || variety;
-          const category = pickCol(r, idxMap, ['カテゴリ', 'category', '区分']);
-          const thickness = pickCol(r, idxMap, ['厚み・仕様', 'thickness', '厚み']);
-          const detail = pickCol(r, idxMap, ['詳細', 'detail']) || buildDetailString(category, thickness);
-          const packRaw = pickCol(r, idxMap, ['入数', 'pack_qty', 'packqty']);
-          const packQty = packRaw !== '' ? Math.max(0, parseInt(packRaw, 10) || 0) : extractPackFromText(detail);
-          const unit = pickCol(r, idxMap, ['単位', 'unit']) || '枚';
-          const updatedAt = pickCol(r, idxMap, ['更新日時', 'updated_at']) || new Date().toISOString();
+          const name = pickCol(r, idxMap, ['品名', '品種', 'グレード', 'name', 'variety', 'spec_group']) || '品名未設定';
+          const thickness = pickCol(r, idxMap, ['紙厚', '厚み', '厚み・仕様', '厚み(T)', '厚', 'thickness']) || '-';
+          const packRaw = pickCol(r, idxMap, ['入数', '入り数', 'pack_qty', 'pack']);
+          const packNum = parseInt(packRaw, 10);
+          const packQty = Number.isFinite(packNum) && packNum >= 0 ? packNum : 0;
+          const note = pickCol(r, idxMap, ['備考', 'note', 'memo', '備考欄']);
 
-          if (state.linkedMap[code]) updated++;
-          else added++;
-
-          state.linkedMap[code] = {
-            code,
-            variety,
-            detail,
-            packQty,
-            specGroup,
-            category,
-            thickness: thickness || detail,
-            unit,
-            updatedAt
-          };
+          nextMap[code] = { code, name, thickness, packQty, note };
+          count++;
         }
 
-        if (added === 0 && updated === 0) {
-          throw new Error('「専用部品CD」を含む有効な行が見つかりませんでした');
+        if (count === 0) {
+          throw new Error('「専用部品CD」列を含む有効なデータが見つかりませんでした');
         }
 
+        state.masterMap = nextMap;
+        state.masterMeta = {
+          source: sourceLabel,
+          updatedAt: new Date().toISOString(),
+          count
+        };
+        // Note: state.logs is intentionally preserved!
         saveToStorage();
-        // Refresh current displayed item if applicable
-        if (state.currentCode && state.linkedMap[state.currentCode]) {
-          selectCode(state.currentCode, { skipPromptModal: true });
-        } else {
-          renderAll();
+        renderAll();
+        return count;
+      }
+
+      async function fetchMasterCsvFromRepo() {
+        const url = './master.csv?t=' + Date.now();
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
         }
-        return { added, updated };
+        const buf = await res.arrayBuffer();
+        const text = decodeBufferSmart(buf);
+        return parseAndApplyMasterCsv(text, './master.csv');
       }
 
       function csvEscape(val) {
@@ -1811,116 +1502,42 @@
         return s;
       }
 
-      function downloadBomCsv(filename, headers, rows) {
+      function exportInventoryCsv() {
+        if (state.logs.length === 0) {
+          showToast('出力する棚卸ログがありません', 'warn');
+          return;
+        }
+        const headers = ['日時', '専用部品CD', '品名', '紙厚', '入数', '箱数', '合計枚数', '備考'];
         const lines = [headers.map(csvEscape).join(',')];
-        for (const r of rows) {
-          lines.push(r.map(csvEscape).join(','));
+        for (const log of state.logs) {
+          lines.push([
+            formatDateTime(log.timestamp),
+            log.code,
+            log.name,
+            log.thickness,
+            log.packQty,
+            log.boxCount,
+            log.totalQty,
+            log.note || ''
+          ].map(csvEscape).join(','));
         }
         const csvContent = '\uFEFF' + lines.join('\r\n');
         const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = filename;
+        a.download = `board_inventory_${formatFileTimestamp()}.csv`;
         document.body.appendChild(a);
         a.click();
-        document.body.removeChild(a);
-        setTimeout(() => URL.revokeObjectURL(url), 1500);
-      }
-
-      function exportRawLogCsv() {
-        if (state.logs.length === 0) {
-          showToast('出力する登録ログがありません', 'warn');
-          return;
-        }
-        const headers = ['日時', '専用部品CD', '品種', '詳細', '入数', '箱数', '合計枚数'];
-        const rows = state.logs.map((log) => [
-          formatDateTime(log.timestamp),
-          log.code,
-          log.variety,
-          log.detail,
-          log.packQty,
-          log.boxCount,
-          log.totalQty
-        ]);
-        downloadBomCsv(`board_raw_log_${formatFileTimestamp()}.csv`, headers, rows);
-        showToast('生ログCSVをダウンロードしました', 'success');
-      }
-
-      function aggregateLogsForSummary(logs) {
-        const map = new Map();
-        for (const log of logs) {
-          const key = `${log.code}\u0000${log.variety}\u0000${log.detail}`;
-          let entry = map.get(key);
-          if (!entry) {
-            entry = {
-              code: log.code,
-              variety: log.variety,
-              detail: log.detail,
-              palletCount: 0,
-              totalBoxes: 0,
-              totalSheets: 0
-            };
-            map.set(key, entry);
-          }
-          entry.palletCount += 1;
-          entry.totalBoxes += Number(log.boxCount) || 0;
-          entry.totalSheets += Number(log.totalQty) || 0;
-        }
-        return Array.from(map.values()).sort((a, b) => {
-          if (a.variety === '未登録' && b.variety !== '未登録') return 1;
-          if (b.variety === '未登録' && a.variety !== '未登録') return -1;
-          const v = a.variety.localeCompare(b.variety, 'ja');
-          if (v !== 0) return v;
-          const d = a.detail.localeCompare(b.detail, 'ja');
-          if (d !== 0) return d;
-          return a.code.localeCompare(b.code);
-        });
-      }
-
-      function exportSummaryCsv() {
-        if (state.logs.length === 0) {
-          showToast('集計する登録ログがありません', 'warn');
-          return;
-        }
-        const headers = ['専用部品CD', '品種', '詳細', 'パレット数', '総箱数', '総枚数'];
-        const agg = aggregateLogsForSummary(state.logs);
-        const rows = agg.map((item) => [
-          item.code,
-          item.variety,
-          item.detail,
-          item.palletCount,
-          item.totalBoxes,
-          item.totalSheets
-        ]);
-        downloadBomCsv(`board_summary_${formatFileTimestamp()}.csv`, headers, rows);
-        showToast('品種別集計CSVをダウンロードしました', 'success');
-      }
-
-      function exportLinkedMasterCsv() {
-        const list = Object.values(state.linkedMap).sort((a, b) => a.code.localeCompare(b.code));
-        if (list.length === 0) {
-          showToast('紐づけ済みコードがまだありません', 'warn');
-          return;
-        }
-        const headers = ['専用部品CD', '品種', '詳細', '入数', 'グレード', 'カテゴリ', '厚み・仕様', '単位', '更新日時'];
-        const rows = list.map((item) => [
-          item.code,
-          item.variety,
-          item.detail,
-          item.packQty,
-          item.specGroup || item.variety,
-          item.category || '',
-          item.thickness || '',
-          item.unit || '枚',
-          item.updatedAt || ''
-        ]);
-        downloadBomCsv(`board_linked_master_${formatFileTimestamp()}.csv`, headers, rows);
-        showToast(`紐づけ済みマスターCSV (${list.length}件) を出力しました`, 'success');
+        setTimeout(() => {
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        }, 4000);
+        showToast('CSVをダウンロードしました', 'success');
       }
 
       // ============================================================
-      // Pure-JS CODE39 Fallback Decoder (1D Barcode)
+      // Pure-JS CODE39 Fallback Decoder + Dynamic jsQR Fallback
       // ============================================================
       const CODE39_TABLE = {
         '000110100': '0', '100100001': '1', '001100001': '2', '101100000': '3', '000110001': '4',
@@ -1936,25 +1553,19 @@
 
       function decodeNineRunsToCode39Char(runs9) {
         if (runs9.length !== 9) return null;
-        // Find top 3 widest vs 6 narrowest
         const indexed = runs9.map((v, i) => ({ v, i })).sort((a, b) => b.v - a.v);
         const minWide = indexed[2].v;
         const maxNarrow = indexed[3].v;
         if (maxNarrow <= 0 || minWide < maxNarrow * 1.35) return null;
         const wideThreshold = (minWide + maxNarrow) / 2;
         let bits = '';
-        for (let i = 0; i < 9; i++) {
-          bits += runs9[i] >= wideThreshold ? '1' : '0';
-        }
+        for (let i = 0; i < 9; i++) bits += runs9[i] >= wideThreshold ? '1' : '0';
         return CODE39_TABLE[bits] || null;
       }
 
       function decodeCode39Scanline(grayLine) {
         const len = grayLine.length;
         if (len < 60) return null;
-
-        // Local adaptive threshold using sliding box average
-        const win = 25;
         const half = 12;
         const prefix = new Int32Array(len + 1);
         for (let i = 0; i < len; i++) prefix[i + 1] = prefix[i] + grayLine[i];
@@ -1964,17 +1575,15 @@
           const l = Math.max(0, i - half);
           const r = Math.min(len, i + half + 1);
           const mean = (prefix[r] - prefix[l]) / (r - l);
-          binary[i] = grayLine[i] < mean - 6 ? 1 : 0; // 1 = dark bar
+          binary[i] = grayLine[i] < mean - 6 ? 1 : 0;
         }
 
-        // Convert to runs: [{ isBar, len }]
         const runs = [];
         let cur = binary[0];
         let count = 1;
         for (let i = 1; i < len; i++) {
-          if (binary[i] === cur) {
-            count++;
-          } else {
+          if (binary[i] === cur) count++;
+          else {
             runs.push({ isBar: cur === 1, len: count });
             cur = binary[i];
             count = 1;
@@ -1988,12 +1597,9 @@
             const first9 = [];
             for (let k = 0; k < 9; k++) first9.push(runSeq[start + k].len);
             if (decodeNineRunsToCode39Char(first9) !== '*') continue;
-
-            // Decode characters following '*'
             let pos = start + 9;
             let text = '';
             while (pos + 9 < runSeq.length) {
-              // Inter-character gap must be a space (not bar)
               if (runSeq[pos].isBar) break;
               pos += 1;
               if (pos + 9 > runSeq.length) break;
@@ -2011,18 +1617,11 @@
           }
           return null;
         }
-
-        const forward = tryDecodeRuns(runs);
-        if (forward) return forward;
-        const reversed = runs.slice().reverse();
-        return tryDecodeRuns(reversed);
+        return tryDecodeRuns(runs) || tryDecodeRuns(runs.slice().reverse());
       }
 
-      function decodeCode39FromCanvas(canvas, ctx) {
-        const w = canvas.width;
-        const h = canvas.height;
+      function decodeCode39FromImageData(imgData, w, h) {
         if (w < 60 || h < 20) return null;
-        const imgData = ctx.getImageData(0, 0, w, h).data;
         const yOffsets = [0.5, 0.42, 0.58, 0.35, 0.65];
         for (const yf of yOffsets) {
           const y = Math.floor(h * yf);
@@ -2038,49 +1637,67 @@
         return null;
       }
 
-      // ============================================================
-      // Camera & BarcodeDetector Setup (QR Priority -> CODE39 Fallback)
-      // ============================================================
+      function loadJsQrFallback() {
+        if (typeof window.jsQR === 'function' || state.jsQrLoading) return;
+        if (!navigator.onLine) return;
+        if (location.protocol !== 'http:' && location.protocol !== 'https:') return;
+        state.jsQrLoading = true;
+        const script = document.createElement('script');
+        script.src = JSQR_CDN;
+        script.async = true;
+        script.onload = () => {
+          state.jsQrLoading = false;
+          updateCapabilityLabel();
+        };
+        script.onerror = () => {
+          state.jsQrLoading = false;
+        };
+        document.head.appendChild(script);
+      }
+
+      function updateCapabilityLabel() {
+        if (state.supportsQrNative) {
+          el.detectorCapabilityText.textContent = state.supportsC39Native
+            ? 'QR優先 → CODE39対応 (標準API)'
+            : 'QR対応 (標準API + CODE39)';
+        } else if (typeof window.jsQR === 'function') {
+          el.detectorCapabilityText.textContent = 'QR (jsQR) + CODE39 + 写真読取';
+        } else {
+          el.detectorCapabilityText.textContent = '写真読取 / 手入力 / CODE39対応';
+        }
+      }
+
       async function initBarcodeDetectors() {
         if (!('BarcodeDetector' in window)) {
           state.hasBarcodeDetector = false;
-          el.detectorCapabilityText.textContent = 'フォールバック (CODE39 JS + 写真読取)';
+          loadJsQrFallback();
+          updateCapabilityLabel();
           return;
         }
-
         try {
           const formats = typeof BarcodeDetector.getSupportedFormats === 'function'
             ? await BarcodeDetector.getSupportedFormats()
             : ['qr_code', 'code_39'];
-
           state.hasBarcodeDetector = true;
           state.supportsQrNative = formats.includes('qr_code');
           state.supportsC39Native = formats.includes('code_39');
-
-          if (state.supportsQrNative) {
-            state.qrDetector = new BarcodeDetector({ formats: ['qr_code'] });
-          }
-          if (state.supportsC39Native) {
-            state.c39Detector = new BarcodeDetector({ formats: ['code_39'] });
-          }
-
-          if (state.supportsQrNative && state.supportsC39Native) {
-            el.detectorCapabilityText.textContent = 'BarcodeDetector対応 (QR優先 → CODE39)';
-          } else if (state.supportsQrNative) {
-            el.detectorCapabilityText.textContent = 'QR(標準) + CODE39(JSフォールバック)';
-          } else {
-            el.detectorCapabilityText.textContent = 'フォールバックモード';
-          }
+          if (state.supportsQrNative) state.qrDetector = new BarcodeDetector({ formats: ['qr_code'] });
+          if (state.supportsC39Native) state.c39Detector = new BarcodeDetector({ formats: ['code_39'] });
+          if (!state.supportsQrNative) loadJsQrFallback();
         } catch (_) {
           state.hasBarcodeDetector = false;
-          el.detectorCapabilityText.textContent = 'フォールバック (CODE39 JS + 写真読取)';
+          loadJsQrFallback();
         }
+        updateCapabilityLabel();
       }
 
+      // ============================================================
+      // Camera Control & Frame Detection
+      // ============================================================
       async function startCamera() {
         if (state.scanning) return;
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          showToast('この環境ではライブカメラ非対応です。「📸 写真で読取」または手入力をご利用ください', 'warn');
+          el.cameraPlaceholder.innerHTML = 'このブラウザではライブカメラを使用できません。<br><small>「📸 写真で読取」または手入力をご利用ください。</small>';
           return;
         }
         try {
@@ -2104,14 +1721,9 @@
           el.toggleCameraBtn.classList.remove('btn-primary');
           el.toggleCameraBtn.classList.add('btn-danger');
 
-          // Torch availability check
           const track = stream.getVideoTracks()[0];
           const caps = track && typeof track.getCapabilities === 'function' ? track.getCapabilities() : {};
-          if (caps.torch) {
-            el.torchBtn.classList.remove('hidden');
-          } else {
-            el.torchBtn.classList.add('hidden');
-          }
+          el.torchBtn.classList.toggle('hidden', !caps.torch);
 
           state.scanning = true;
           state.cameraUsed = true;
@@ -2120,10 +1732,10 @@
           state.c39CandidateHits = 0;
           scheduleNextScanTick();
         } catch (err) {
-          const msg = err && err.name === 'NotAllowedError'
-            ? 'カメラ権限が拒否されました。Chromeの設定からカメラを許可してください'
-            : 'カメラを起動できませんでした。「📸 写真で読取」や手入力をご利用ください';
-          showToast(msg, 'warn');
+          el.cameraPlaceholder.innerHTML = '「📷 カメラ開始」をタップしてカメラを許可してください。<br><small>「📸 写真で読取」や手入力も使えます</small>';
+          if (err && err.name === 'NotAllowedError') {
+            showToast('カメラ権限を許可してください', 'warn');
+          }
         }
       }
 
@@ -2143,7 +1755,7 @@
         el.scanReticle.classList.add('hidden');
         el.scanModeBadge.classList.add('hidden');
         el.torchBtn.classList.add('hidden');
-        el.toggleCameraBtn.textContent = '📷 カメラ起動';
+        el.toggleCameraBtn.textContent = '📷 カメラ開始';
         el.toggleCameraBtn.classList.remove('btn-danger');
         el.toggleCameraBtn.classList.add('btn-primary');
       }
@@ -2154,7 +1766,7 @@
       }
 
       async function detectFromSource(source, width, height, allowSingleFrameJs = false) {
-        // 1. QR Code Priority
+        // 1. Native BarcodeDetector QR
         if (state.qrDetector) {
           try {
             const qrHits = await state.qrDetector.detect(source);
@@ -2164,7 +1776,7 @@
           } catch (_) {}
         }
 
-        // 2. Fallback to CODE39 (Native BarcodeDetector)
+        // 2. Native BarcodeDetector CODE39
         if (state.c39Detector) {
           try {
             const c39Hits = await state.c39Detector.detect(source);
@@ -2174,30 +1786,38 @@
           } catch (_) {}
         }
 
-        // 3. Pure-JS CODE39 Fallback on Canvas
+        // 3. Canvas fallback (jsQR for iOS Safari + Pure-JS CODE39)
         if (width > 0 && height > 0) {
-          const cw = Math.min(800, width);
+          const cw = Math.min(720, width);
           const ch = Math.floor(cw * (height / width));
           el.scanCanvas.width = cw;
           el.scanCanvas.height = ch;
           const ctx = el.scanCanvas.getContext('2d', { willReadFrequently: true });
           ctx.drawImage(source, 0, 0, cw, ch);
-          const raw39 = decodeCode39FromCanvas(el.scanCanvas, ctx);
+          const img = ctx.getImageData(0, 0, cw, ch);
+
+          if (typeof window.jsQR === 'function') {
+            try {
+              const qrRes = window.jsQR(img.data, cw, ch, { inversionAttempts: 'attemptBoth' });
+              if (qrRes && qrRes.data) {
+                return { code: normalizeCode(qrRes.data), format: 'QR' };
+              }
+            } catch (_) {}
+          }
+
+          const raw39 = decodeCode39FromImageData(img.data, cw, ch);
           if (raw39) {
             const norm = normalizeCode(raw39);
-            if (allowSingleFrameJs) {
-              return { code: norm, format: 'CODE39(JS)' };
-            }
-            if (state.c39Candidate === norm) {
-              state.c39CandidateHits++;
-            } else {
+            if (allowSingleFrameJs) return { code: norm, format: 'CODE39' };
+            if (state.c39Candidate === norm) state.c39CandidateHits++;
+            else {
               state.c39Candidate = norm;
               state.c39CandidateHits = 1;
             }
             if (state.c39CandidateHits >= 2) {
               state.c39Candidate = '';
               state.c39CandidateHits = 0;
-              return { code: norm, format: 'CODE39(JS)' };
+              return { code: norm, format: 'CODE39' };
             }
           }
         }
@@ -2211,17 +1831,16 @@
           const res = await detectFromSource(video, video.videoWidth, video.videoHeight, false);
           if (res && res.code) {
             const now = Date.now();
-            // Cooldown for identical code
             if (res.code === state.lastScannedCode && now - state.lastScannedAt < 1800) {
               scheduleNextScanTick();
               return;
             }
             state.lastScannedCode = res.code;
             state.lastScannedAt = now;
-            playBeep(res.format === 'QR' ? 1480 : 1180, 95);
-            vibrate(80);
-            stopCamera(); // Pause camera while operator enters box count
-            onCodeDetected(res.code, res.format);
+            playBeep(1680, 85); // 「ピッ」
+            vibrate(75);
+            stopCamera();
+            onCodeMatched(res.code);
             return;
           }
         }
@@ -2235,253 +1854,90 @@
           const res = await detectFromSource(bmp, bmp.width, bmp.height, true);
           bmp.close();
           if (res && res.code) {
-            playBeep(1400, 95);
-            vibrate(80);
-            onCodeDetected(res.code, res.format);
+            playBeep(1680, 85);
+            vibrate(75);
+            onCodeMatched(res.code);
           } else {
             showToast('画像からQR/バーコードを読み取れませんでした', 'warn');
           }
         } catch (_) {
-          showToast('画像の解析に失敗しました', 'error');
+          showToast('画像の読み込みに失敗しました', 'error');
         }
       }
 
       // ============================================================
-      // Code Selection & Linking Flow
+      // Master Lookup & Auto-Numbered Unregistered Aliases
       // ============================================================
-      function onCodeDetected(code, sourceLabel = '') {
-        const norm = normalizeCode(code);
-        if (!norm) return;
-        el.manualCodeInput.value = norm;
-        el.manualAutocomplete.style.display = 'none';
-        selectCode(norm, { skipPromptModal: false, sourceLabel });
+      function getOrCreateUnregisteredAlias(code) {
+        if (state.unregAliases[code]) {
+          return state.unregAliases[code];
+        }
+        let maxNum = 0;
+        for (const val of Object.values(state.unregAliases)) {
+          const m = String(val).match(/^未登録(\d+)$/);
+          if (m) maxNum = Math.max(maxNum, parseInt(m[1], 10));
+        }
+        for (const log of state.logs) {
+          const m = String(log.name || '').match(/^未登録(\d+)$/);
+          if (m) maxNum = Math.max(maxNum, parseInt(m[1], 10));
+        }
+        const alias = `未登録${maxNum + 1}`;
+        state.unregAliases[code] = alias;
+        saveToStorage();
+        return alias;
       }
 
-      function selectCode(code, options = {}) {
-        const norm = normalizeCode(code);
-        state.currentCode = norm;
-        state.boxCountStr = '';
-        state.replaceNextDigit = false;
+      function onCodeMatched(rawCode) {
+        const code = normalizeCode(rawCode);
+        if (!code) return;
+        el.manualCodeInput.value = code;
+        state.currentCode = code;
 
-        const linked = state.linkedMap[norm];
-        if (linked) {
+        const hit = state.masterMap[code];
+        if (hit) {
           state.currentItem = {
-            code: norm,
-            variety: linked.variety,
-            detail: linked.detail,
-            packQty: Number(linked.packQty) || 0,
-            specGroup: linked.specGroup || linked.variety,
-            category: linked.category || '',
-            thickness: linked.thickness || '',
-            unit: linked.unit || '枚',
+            code,
+            name: hit.name,
+            thickness: hit.thickness,
+            packQty: hit.packQty,
+            note: hit.note || '',
             unregistered: false
           };
-          renderAll();
-          if (options.sourceLabel) {
-            showToast(`${options.sourceLabel} 読取: ${norm}`, 'success');
-          }
+          showToast(`照合OK: ${hit.name} (${hit.thickness})`, 'success');
         } else {
+          const alias = getOrCreateUnregisteredAlias(code);
           state.currentItem = {
-            code: norm,
-            variety: '未登録',
-            detail: 'マスター未紐づけ',
+            code,
+            name: alias,
+            thickness: '-',
             packQty: 0,
-            unit: '枚',
+            note: 'マスター未登録',
             unregistered: true
           };
-          renderAll();
-          if (!options.skipPromptModal) {
-            openLinkModal(norm, null);
-          }
+          showToast(`未登録コード → 「${alias}」として続行します`, 'warn');
         }
+
+        el.boxCountInput.value = '';
+        renderAll();
+
+        // Focus box count input synchronously so operator can immediately enter or tap preset
+        try {
+          el.boxCountInput.focus();
+        } catch (_) {}
       }
 
       // ============================================================
-      // Link Modal ("品種を紐づける")
+      // Box Count Registration & Breakdown Editing
       // ============================================================
-      function openLinkModal(code, logIdToUpdate = null) {
-        state.linkingCode = normalizeCode(code);
-        state.linkingLogId = logIdToUpdate;
-        state.selectedGrade = 'ALL';
-        state.selectedCategory = 'ALL';
-        state.selectedMasterIdx = -1;
-
-        el.linkModalCode.textContent = state.linkingCode;
-        el.masterPickSearch.value = '';
-        el.linkNoMasterAlert.classList.toggle('hidden', state.productMaster.length > 0);
-
-        const existing = state.linkedMap[state.linkingCode];
-        if (existing) {
-          el.linkVarietyInput.value = existing.variety || '';
-          el.linkDetailInput.value = existing.detail || '';
-          el.linkPackInput.value = String(existing.packQty ?? 1);
-          if (existing.specGroup) state.selectedGrade = existing.specGroup;
-        } else {
-          el.linkVarietyInput.value = '';
-          el.linkDetailInput.value = '';
-          el.linkPackInput.value = '1';
-        }
-
-        el.skipLinkBtn.classList.toggle('hidden', logIdToUpdate !== null);
-        renderLinkModalPickers();
-        el.linkModal.classList.add('open');
-      }
-
-      function closeLinkModal() {
-        el.linkModal.classList.remove('open');
-      }
-
-      function renderLinkModalPickers() {
-        // Unique spec_groups in order
-        const grades = [];
-        const cats = [];
-        for (const item of state.productMaster) {
-          if (item.specGroup && !grades.includes(item.specGroup)) grades.push(item.specGroup);
-          if (item.category && !cats.includes(item.category)) cats.push(item.category);
-        }
-
-        // Render Grade chips
-        const gradeBtns = ['ALL', ...grades].map((g) => {
-          const label = g === 'ALL' ? 'すべて' : g;
-          const active = state.selectedGrade === g ? 'active' : '';
-          return `<button type="button" class="chip ${active}" data-grade="${escapeHtml(g)}">${escapeHtml(label)}</button>`;
-        });
-        el.gradeFilterChips.innerHTML = gradeBtns.join('');
-
-        // Render Category chips
-        const catBtns = ['ALL', ...cats].map((c) => {
-          const label = c === 'ALL' ? '全カテゴリ' : c;
-          const active = state.selectedCategory === c ? 'active' : '';
-          return `<button type="button" class="chip ${active}" data-cat="${escapeHtml(c)}">${escapeHtml(label)}</button>`;
-        });
-        el.catFilterChips.innerHTML = catBtns.join('');
-
-        // Filter items
-        const q = el.masterPickSearch.value.trim().toLowerCase();
-        const filtered = [];
-        state.productMaster.forEach((item, idx) => {
-          if (state.selectedGrade !== 'ALL' && item.specGroup !== state.selectedGrade) return;
-          if (state.selectedCategory !== 'ALL' && item.category !== state.selectedCategory) return;
-          if (q) {
-            const hay = `${item.specGroup} ${item.category} ${item.thickness} ${item.note}`.toLowerCase();
-            if (!hay.includes(q)) return;
-          }
-          filtered.push({ item, idx });
-        });
-
-        el.pickResultCount.textContent = `${filtered.length}件`;
-        if (state.productMaster.length === 0) {
-          el.masterPickList.innerHTML = '<div class="muted-note" style="grid-column:1/-1;padding:12px;">マスター未読込です。上の「マスター読込」からCSVを読み込むか、下の欄に品種・詳細・入数を直接入力してください。</div>';
-          return;
-        }
-        if (filtered.length === 0) {
-          el.masterPickList.innerHTML = '<div class="muted-note" style="grid-column:1/-1;padding:12px;">該当する品種がありません。絞り込みを変更してください。</div>';
-          return;
-        }
-
-        // Render up to 325 items efficiently
-        el.masterPickList.innerHTML = filtered.map(({ item, idx }) => {
-          const sel = idx === state.selectedMasterIdx ? 'selected' : '';
-          return `
-            <button type="button" class="pick-item ${sel}" data-midx="${idx}">
-              <span class="pick-cat">${escapeHtml(item.category)}</span>
-              <span class="pick-thick">${escapeHtml(item.thickness)}</span>
-              <span class="pick-spec">${escapeHtml(item.specGroup)} / 既定${item.defaultPack}${escapeHtml(item.unit)}</span>
-            </button>
-          `;
-        }).join('');
-      }
-
-      function saveLinkFromModal() {
-        const code = state.linkingCode;
-        const variety = el.linkVarietyInput.value.trim();
-        const detail = el.linkDetailInput.value.trim();
-        const packQty = Math.max(0, parseInt(el.linkPackInput.value, 10) || 0);
-
-        if (!variety) {
-          showToast('品種をタップまたは入力してください', 'warn');
-          return;
-        }
-
-        const picked = state.selectedMasterIdx >= 0 ? state.productMaster[state.selectedMasterIdx] : null;
-        const record = {
-          code,
-          variety,
-          detail: detail || (picked ? buildDetailString(picked.category, picked.thickness) : ''),
-          packQty,
-          specGroup: picked ? picked.specGroup : variety,
-          category: picked ? picked.category : '',
-          thickness: picked ? picked.thickness : detail,
-          unit: picked ? picked.unit : '枚',
-          updatedAt: new Date().toISOString()
-        };
-
-        state.linkedMap[code] = record;
-
-        // If triggered from a log row (or matching unregistered logs exist), update them!
-        if (state.linkingLogId !== null) {
-          let updatedRows = 0;
-          for (const log of state.logs) {
-            if (log.id === state.linkingLogId || (log.code === code && log.unregistered)) {
-              log.variety = record.variety;
-              log.detail = record.detail;
-              log.packQty = record.packQty;
-              log.totalQty = log.boxCount * record.packQty;
-              log.unregistered = false;
-              updatedRows++;
-            }
-          }
-          saveToStorage();
-          closeLinkModal();
-          renderAll();
-          showToast(`${code} を紐づけ、ログ${updatedRows}件を更新しました`, 'success');
-          return;
-        }
-
-        saveToStorage();
-        closeLinkModal();
-        selectCode(code, { skipPromptModal: true });
-        showToast(`紐づけ保存: ${code} → ${record.variety} ${record.detail}`, 'success');
-      }
-
-      // ============================================================
-      // Box Count Entry & Log Registration
-      // ============================================================
-      function setBoxCountPreset(val) {
-        state.boxCountStr = String(val);
-        state.replaceNextDigit = true;
-        renderBoxPanel();
-      }
-
-      function handleTenkeyPress(key) {
-        if (key === 'clear') {
-          state.boxCountStr = '';
-          state.replaceNextDigit = false;
-        } else if (key === 'back') {
-          state.boxCountStr = state.boxCountStr.slice(0, -1);
-          state.replaceNextDigit = false;
-        } else if (/^\d$/.test(key)) {
-          if (state.replaceNextDigit) {
-            state.boxCountStr = key === '0' ? '' : key;
-            state.replaceNextDigit = false;
-          } else {
-            if (state.boxCountStr === '' && key === '0') return;
-            if (state.boxCountStr.length < 4) {
-              state.boxCountStr += key;
-            }
-          }
-        }
-        renderBoxPanel();
-      }
-
       function registerEntry(overrideBoxCount = null) {
         if (!state.currentItem || !state.currentCode) {
-          showToast('先にQR/バーコードをスキャンしてください', 'warn');
+          showToast('先にQR/バーコードを読み取ってください', 'warn');
           return;
         }
-        const boxCount = overrideBoxCount != null ? overrideBoxCount : (parseInt(state.boxCountStr, 10) || 0);
+        const boxCount = overrideBoxCount != null ? overrideBoxCount : (parseInt(el.boxCountInput.value, 10) || 0);
         if (boxCount <= 0) {
           showToast('箱数を1以上で入力してください', 'warn');
+          el.boxCountInput.focus();
           return;
         }
 
@@ -2493,32 +1949,29 @@
           id: Date.now() + Math.floor(Math.random() * 1000),
           timestamp: Date.now(),
           code: item.code,
-          variety: item.variety,
-          detail: item.detail,
+          name: item.name,
+          thickness: item.thickness,
           packQty,
           boxCount,
           totalQty,
+          note: item.note || '',
           unregistered: Boolean(item.unregistered)
         };
 
         state.logs.push(entry);
         state.lastBoxCount = boxCount;
-        state.boxCountStr = '';
-        state.replaceNextDigit = false;
-
-        // Clear active code ready for next pallet
         state.currentCode = '';
         state.currentItem = null;
         state.lastScannedCode = '';
         el.manualCodeInput.value = '';
+        el.boxCountInput.value = '';
 
         saveToStorage();
-        playBeep(1760, 110);
+        playBeep(1920, 95);
         vibrate(55);
         renderAll();
-        showToast(`登録完了: ${entry.variety} (${entry.boxCount}箱 / ${entry.totalQty}枚)`, 'success');
+        showToast(`登録完了: ${entry.name} (${entry.boxCount}箱 / ${entry.totalQty}枚)`, 'success');
 
-        // Auto-resume camera for next pallet if camera was in use
         if (state.cameraUsed) {
           startCamera();
         }
@@ -2527,23 +1980,26 @@
       function undoLastLog() {
         if (state.logs.length === 0) return;
         const last = state.logs[state.logs.length - 1];
-        if (!confirm(`直前の登録を取り消しますか？\n\nCD: ${last.code}\n品種: ${last.variety} ${last.detail}\n数量: ${last.boxCount}箱 (${last.totalQty}枚)`)) {
+        if (!confirm(`直前の登録を取り消しますか？\n\nCD: ${last.code}\n品名: ${last.name} (${last.thickness})\n数量: ${last.boxCount}箱 (${last.totalQty}枚)`)) {
           return;
         }
         state.logs.pop();
         saveToStorage();
         renderAll();
+        renderBreakdownModal();
         showToast('直前の登録を取り消しました', 'warn');
       }
 
-      function openEditBoxModal(logId) {
+      function openEditEntryModal(logId) {
         const log = state.logs.find((l) => l.id === logId);
         if (!log) return;
         state.editingLogId = logId;
-        el.editBoxTargetInfo.textContent = `${log.code} | ${log.variety} ${log.detail} (入数: ${log.packQty})`;
+        el.editEntryInfo.textContent = `${log.code} | ${log.name} / 紙厚: ${log.thickness}`;
         el.editBoxInput.value = String(log.boxCount);
+        el.editPackInput.value = String(log.packQty);
+        el.editNoteInput.value = log.note || '';
         updateEditBoxPresets(log.boxCount);
-        el.editBoxModal.classList.add('open');
+        el.editEntryModal.classList.add('open');
       }
 
       function updateEditBoxPresets(val) {
@@ -2552,7 +2008,7 @@
         });
       }
 
-      function saveEditBoxModal() {
+      function saveEditEntryModal() {
         const log = state.logs.find((l) => l.id === state.editingLogId);
         if (!log) return;
         const newBoxes = parseInt(el.editBoxInput.value, 10) || 0;
@@ -2560,75 +2016,86 @@
           showToast('箱数は1以上を入力してください', 'warn');
           return;
         }
+        const newPack = Math.max(0, parseInt(el.editPackInput.value, 10) || 0);
         log.boxCount = newBoxes;
-        log.totalQty = newBoxes * (Number(log.packQty) || 0);
+        log.packQty = newPack;
+        log.totalQty = newBoxes * newPack;
+        log.note = el.editNoteInput.value.trim();
+
         saveToStorage();
-        el.editBoxModal.classList.remove('open');
+        el.editEntryModal.classList.remove('open');
         renderAll();
-        showToast(`箱数を ${newBoxes}箱 (${log.totalQty}枚) に修正しました`, 'success');
+        renderBreakdownModal();
+        showToast(`修正保存: ${newBoxes}箱 (${log.totalQty}枚)`, 'success');
       }
 
       function deleteLogRow(logId) {
         const idx = state.logs.findIndex((l) => l.id === logId);
         if (idx < 0) return;
         const log = state.logs[idx];
-        if (!confirm(`この行を削除しますか？\n${log.code} / ${log.variety} (${log.boxCount}箱)`)) return;
+        if (!confirm(`この行を削除しますか？\n${log.code} / ${log.name} (${log.boxCount}箱)`)) return;
         state.logs.splice(idx, 1);
         saveToStorage();
         renderAll();
+        renderBreakdownModal();
         showToast('行を削除しました', 'warn');
       }
 
-      // ============================================================
-      // Linked Search Modal
-      // ============================================================
-      function renderLinkedSearchModal() {
-        const q = el.linkedSearchInput.value.trim().toLowerCase();
-        const all = Object.values(state.linkedMap).sort((a, b) => a.code.localeCompare(b.code));
-        const filtered = q
-          ? all.filter((item) => `${item.code} ${item.variety} ${item.detail}`.toLowerCase().includes(q))
-          : all;
-
-        el.linkedSearchCount.textContent = `表示: ${filtered.length}件 / 全${all.length}件`;
-        if (filtered.length === 0) {
-          el.linkedSearchList.innerHTML = '<div class="muted-note" style="padding:12px;text-align:center;">該当する紐づけデータがありません。</div>';
-          return;
+      function aggregateLogs() {
+        const map = new Map();
+        for (const log of state.logs) {
+          const key = `${log.code}\u0000${log.name}\u0000${log.thickness}`;
+          let agg = map.get(key);
+          if (!agg) {
+            agg = {
+              code: log.code,
+              name: log.name,
+              thickness: log.thickness,
+              packQty: log.packQty,
+              palletCount: 0,
+              totalBoxes: 0,
+              totalSheets: 0,
+              unregistered: Boolean(log.unregistered)
+            };
+            map.set(key, agg);
+          }
+          agg.palletCount += 1;
+          agg.totalBoxes += Number(log.boxCount) || 0;
+          agg.totalSheets += Number(log.totalQty) || 0;
         }
-        el.linkedSearchList.innerHTML = filtered.map((item) => `
-          <div class="log-item">
-            <div class="log-item-top">
-              <div>
-                <div class="log-item-title">${escapeHtml(item.variety)} ${escapeHtml(item.detail)}</div>
-                <div class="log-item-meta">${escapeHtml(item.code)} / 入数: ${item.packQty}${escapeHtml(item.unit || '枚')}</div>
-              </div>
-              <div class="log-item-btns">
-                <button type="button" class="btn btn-sm btn-primary" data-pick-linked="${escapeHtml(item.code)}">選択</button>
-                <button type="button" class="btn btn-sm" data-edit-linked="${escapeHtml(item.code)}">編集</button>
-                <button type="button" class="btn btn-sm btn-danger" data-del-linked="${escapeHtml(item.code)}">削除</button>
-              </div>
-            </div>
-          </div>
-        `).join('');
+        return Array.from(map.values()).sort((a, b) => {
+          if (a.unregistered !== b.unregistered) return a.unregistered ? 1 : -1;
+          const n = a.name.localeCompare(b.name, 'ja');
+          if (n !== 0) return n;
+          return a.thickness.localeCompare(b.thickness, 'ja');
+        });
       }
 
       // ============================================================
       // Rendering UI
       // ============================================================
-      function renderHeaderStatus() {
-        const mCount = state.productMaster.length;
-        if (mCount > 0) {
-          el.masterStatusPill.textContent = `マスター: ${mCount}件`;
-          el.masterStatusPill.className = 'status-pill ok';
-        } else {
-          el.masterStatusPill.textContent = 'マスター未読込';
-          el.masterStatusPill.className = 'status-pill warn';
+      function computeTotals() {
+        let totalBoxes = 0;
+        let totalSheets = 0;
+        for (const l of state.logs) {
+          totalBoxes += Number(l.boxCount) || 0;
+          totalSheets += Number(l.totalQty) || 0;
         }
+        return { count: state.logs.length, totalBoxes, totalSheets };
+      }
 
-        const lCount = Object.keys(state.linkedMap).length;
-        el.linkedStatusPill.textContent = `紐づけ: ${lCount}件`;
-        el.linkedStatusPill.className = lCount > 0 ? 'status-pill ok' : 'status-pill';
-
+      function renderHeaderAndTotals() {
+        const mCount = Object.keys(state.masterMap).length;
+        el.masterStatusPill.textContent = `マスター: ${mCount}件`;
+        el.masterStatusPill.className = mCount > 0 ? 'status-pill ok' : 'status-pill warn';
         el.soundToggleBtn.textContent = state.settings.soundEnabled ? '🔊 音ON' : '🔇 音OFF';
+
+        const t = computeTotals();
+        el.openBreakdownBtn.textContent = `📋 内訳 (${t.count}件)`;
+        el.liveLogTotalMini.textContent = `累計: ${t.totalBoxes}箱 / ${t.totalSheets.toLocaleString()}枚`;
+        el.sumCount.textContent = String(t.count);
+        el.sumBoxes.textContent = t.totalBoxes.toLocaleString();
+        el.sumSheets.textContent = t.totalSheets.toLocaleString();
       }
 
       function renderHeroCard() {
@@ -2639,7 +2106,6 @@
           el.heroCode.className = 'code-value empty';
           el.heroStateTag.textContent = '待機中';
           el.heroStateTag.className = 'state-tag idle';
-          el.editLinkBtn.classList.add('hidden');
           el.heroDetails.classList.add('hidden');
           el.heroIdleMsg.classList.remove('hidden');
           return;
@@ -2647,42 +2113,38 @@
 
         el.heroCode.textContent = item.code;
         el.heroCode.className = 'code-value';
-        el.editLinkBtn.classList.remove('hidden');
         el.heroDetails.classList.remove('hidden');
         el.heroIdleMsg.classList.add('hidden');
 
         if (item.unregistered) {
           el.heroCard.className = 'card hero-card state-unregistered';
-          el.heroStateTag.textContent = '未登録';
+          el.heroStateTag.textContent = '仮登録 (マスター外)';
           el.heroStateTag.className = 'state-tag unregistered';
         } else {
           el.heroCard.className = 'card hero-card state-linked';
-          el.heroStateTag.textContent = '登録済';
+          el.heroStateTag.textContent = '照合済';
           el.heroStateTag.className = 'state-tag linked';
         }
 
-        el.heroVariety.textContent = item.variety;
-        el.heroDetail.textContent = item.detail || '-';
+        el.heroName.textContent = item.name;
+        el.heroThickness.textContent = `紙厚: ${item.thickness}`;
+        if (item.note) {
+          el.heroNote.textContent = `備考: ${item.note}`;
+          el.heroNote.classList.remove('hidden');
+        } else {
+          el.heroNote.classList.add('hidden');
+        }
         el.heroPackQty.textContent = String(item.packQty);
-        el.heroPackUnit.textContent = `${item.unit || '枚'}/箱`;
       }
 
       function renderBoxPanel() {
-        const boxes = parseInt(state.boxCountStr, 10) || 0;
-        if (state.boxCountStr === '') {
-          el.boxCountDisplay.textContent = '-';
-          el.boxCountDisplay.classList.add('empty');
-        } else {
-          el.boxCountDisplay.textContent = state.boxCountStr;
-          el.boxCountDisplay.classList.remove('empty');
-        }
-
+        const boxes = parseInt(el.boxCountInput.value, 10) || 0;
         el.presetGrid.querySelectorAll('.preset-btn').forEach((btn) => {
-          btn.classList.toggle('active', Number(btn.dataset.val) === boxes && state.boxCountStr !== '');
+          btn.classList.toggle('active', Number(btn.dataset.val) === boxes && el.boxCountInput.value !== '');
         });
 
         const packQty = state.currentItem ? (Number(state.currentItem.packQty) || 0) : 0;
-        el.totalSheetPreview.textContent = `${boxes * packQty} 枚`;
+        el.totalSheetPreview.textContent = `${(boxes * packQty).toLocaleString()} 枚`;
 
         el.registerBtn.disabled = !(state.currentItem && boxes > 0);
         if (state.lastBoxCount && state.lastBoxCount > 0) {
@@ -2694,57 +2156,86 @@
         }
       }
 
-      function renderLogs() {
-        let totalBoxes = 0;
-        let totalSheets = 0;
-        for (const l of state.logs) {
-          totalBoxes += Number(l.boxCount) || 0;
-          totalSheets += Number(l.totalQty) || 0;
-        }
-
-        el.sumPallets.textContent = String(state.logs.length);
-        el.sumBoxes.textContent = totalBoxes.toLocaleString();
-        el.sumSheets.textContent = totalSheets.toLocaleString();
-        el.logCountInfo.textContent = `登録履歴: ${state.logs.length}件`;
+      function renderBreakdownModal() {
+        const t = computeTotals();
+        el.bdSumCount.textContent = String(t.count);
+        el.bdSumBoxes.textContent = t.totalBoxes.toLocaleString();
+        el.bdSumSheets.textContent = t.totalSheets.toLocaleString();
         el.undoLastBtn.disabled = state.logs.length === 0;
 
+        const isHist = state.breakdownTab === 'history';
+        el.tabHistoryBtn.classList.toggle('active', isHist);
+        el.tabSummaryBtn.classList.toggle('active', !isHist);
+        el.bdHistoryActions.classList.toggle('hidden', !isHist);
+
         if (state.logs.length === 0) {
-          el.logList.innerHTML = '<div class="muted-note" style="text-align:center; padding:16px 0;">まだ登録データはありません。</div>';
+          el.bdListCountText.textContent = '0件';
+          el.bdListContainer.innerHTML = '<div class="muted-note" style="text-align:center; padding:18px 0;">まだ登録データはありません。</div>';
           return;
         }
 
-        // Show newest first
-        const reversed = state.logs.slice().reverse();
-        el.logList.innerHTML = reversed.map((log, idx) => {
-          const seqNo = state.logs.length - idx;
-          const timeStr = formatDateTime(log.timestamp).slice(11);
-          return `
-            <div class="log-item ${log.unregistered ? 'unregistered' : ''}">
+        if (isHist) {
+          el.bdListCountText.textContent = `履歴: ${state.logs.length}件`;
+          const reversed = state.logs.slice().reverse();
+          el.bdListContainer.innerHTML = reversed.map((log, idx) => {
+            const seqNo = state.logs.length - idx;
+            const timeStr = formatDateTime(log.timestamp).slice(11);
+            return `
+              <div class="log-item ${log.unregistered ? 'unregistered' : ''}">
+                <div class="log-item-top">
+                  <div>
+                    <div class="log-item-title">#${seqNo} ${escapeHtml(log.name)}（${escapeHtml(log.thickness)}）</div>
+                    <div class="log-item-meta">${escapeHtml(timeStr)} | CD: ${escapeHtml(log.code)} | 入数: ${log.packQty}</div>
+                    ${log.note ? `<div class="muted-note">備考: ${escapeHtml(log.note)}</div>` : ''}
+                  </div>
+                  ${log.unregistered ? '<span class="state-tag unregistered">仮番</span>' : ''}
+                </div>
+                <div class="log-item-bottom">
+                  <div class="log-qty-pill">${log.boxCount} 箱 × ${log.packQty} = <strong>${log.totalQty} 枚</strong></div>
+                  <div class="log-item-btns">
+                    <button type="button" class="btn btn-sm" data-edit-log="${log.id}">修正</button>
+                    <button type="button" class="btn btn-sm btn-danger" data-del-log="${log.id}">削除</button>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        } else {
+          const agg = aggregateLogs();
+          el.bdListContainer.innerHTML = agg.map((item) => `
+            <div class="log-item ${item.unregistered ? 'unregistered' : ''}">
               <div class="log-item-top">
                 <div>
-                  <div class="log-item-title">#${seqNo} ${escapeHtml(log.variety)} ${escapeHtml(log.detail)}</div>
-                  <div class="log-item-meta">${escapeHtml(timeStr)} | CD: ${escapeHtml(log.code)} | 入数: ${log.packQty}</div>
+                  <div class="log-item-title">${escapeHtml(item.name)}（${escapeHtml(item.thickness)}）</div>
+                  <div class="log-item-meta">CD: ${escapeHtml(item.code)} | 入数: ${item.packQty} | ${item.palletCount}回</div>
                 </div>
-                ${log.unregistered ? '<span class="state-tag unregistered">未登録</span>' : ''}
+                ${item.unregistered ? '<span class="state-tag unregistered">仮番</span>' : ''}
               </div>
               <div class="log-item-bottom">
-                <div class="log-qty-pill">${log.boxCount} 箱 × ${log.packQty} = <strong>${log.totalQty} 枚</strong></div>
-                <div class="log-item-btns">
-                  ${log.unregistered ? `<button type="button" class="btn btn-sm btn-warning" data-link-log="${log.id}">紐づけ</button>` : ''}
-                  <button type="button" class="btn btn-sm" data-edit-box="${log.id}">箱数修正</button>
-                  <button type="button" class="btn btn-sm btn-danger" data-del-log="${log.id}">削除</button>
-                </div>
+                <div class="log-qty-pill">計 <strong>${item.totalBoxes} 箱</strong> ／ 合計 <strong>${item.totalSheets.toLocaleString()} 枚</strong></div>
               </div>
             </div>
-          `;
-        }).join('');
+          `).join('');
+        }
+      }
+
+      function renderStartupModalInfo() {
+        const mCount = Object.keys(state.masterMap).length;
+        const lCount = state.logs.length;
+        let masterLine = '端末保存済みマスター: なし';
+        if (mCount > 0) {
+          const dt = state.masterMeta && state.masterMeta.updatedAt
+            ? formatDateTime(state.masterMeta.updatedAt)
+            : '保存済';
+          masterLine = `端末保存済みマスター: <strong>${mCount}件</strong>（最終更新: ${escapeHtml(dt)}）`;
+        }
+        el.startupMasterInfo.innerHTML = `${masterLine}<br>現在の棚卸ログ: <strong>${lCount}件</strong>`;
       }
 
       function renderAll() {
-        renderHeaderStatus();
+        renderHeaderAndTotals();
         renderHeroCard();
         renderBoxPanel();
-        renderLogs();
       }
 
       // ============================================================
@@ -2754,48 +2245,85 @@
         el.soundToggleBtn.addEventListener('click', () => {
           state.settings.soundEnabled = !state.settings.soundEnabled;
           saveToStorage();
-          renderHeaderStatus();
-          if (state.settings.soundEnabled) playBeep(1200, 60);
+          renderHeaderAndTotals();
+          if (state.settings.soundEnabled) playBeep(1680, 65);
         });
 
-        // Master Load
-        const triggerMasterPicker = () => el.masterFileInput.click();
-        el.loadMasterBtn.addEventListener('click', triggerMasterPicker);
-        el.masterStatusPill.addEventListener('click', triggerMasterPicker);
-        el.linkLoadMasterBtn.addEventListener('click', triggerMasterPicker);
+        // Startup Prompt
+        el.startupYesBtn.addEventListener('click', async () => {
+          unlockAudio();
+          el.startupYesBtn.disabled = true;
+          el.startupYesBtn.textContent = '読込中...';
+          try {
+            const count = await fetchMasterCsvFromRepo();
+            el.startupModal.classList.remove('open');
+            showToast(`master.csv を更新しました (${count}件)`, 'success');
+          } catch (err) {
+            el.startupModal.classList.remove('open');
+            const savedCount = Object.keys(state.masterMap).length;
+            showToast(`master.csv 更新失敗 (${err.message})。保存済 ${savedCount}件 を使用します`, 'warn');
+          } finally {
+            el.startupYesBtn.disabled = false;
+            el.startupYesBtn.textContent = 'はい（更新して開始）';
+            startCamera();
+          }
+        });
 
-        el.masterFileInput.addEventListener('change', async (e) => {
+        el.startupNoBtn.addEventListener('click', () => {
+          unlockAudio();
+          el.startupModal.classList.remove('open');
+          startCamera();
+        });
+
+        // Master Refresh / Manual Load / Log Reset
+        const doRefreshMaster = async () => {
+          try {
+            const count = await fetchMasterCsvFromRepo();
+            showToast(`master.csv を更新しました (${count}件)`, 'success');
+          } catch (err) {
+            showToast(`master.csv 読込エラー: ${err.message}`, 'error');
+          }
+        };
+        el.refreshMasterBtn.addEventListener('click', doRefreshMaster);
+        el.masterStatusPill.addEventListener('click', () => {
+          renderStartupModalInfo();
+          el.startupModal.classList.add('open');
+        });
+
+        el.manualMasterFileBtn.addEventListener('click', () => el.manualMasterFileInput.click());
+        el.manualMasterFileInput.addEventListener('change', async (e) => {
           const file = e.target.files[0];
           e.target.value = '';
           if (!file) return;
           try {
-            const text = await readFileSmartText(file);
-            const res = importProductMasterCsv(text, file.name);
-            el.linkNoMasterAlert.classList.toggle('hidden', state.productMaster.length > 0);
-            if (el.linkModal.classList.contains('open')) renderLinkModalPickers();
-            showToast(`マスター読込完了: ${res.masterCount}件` + (res.linkedCount ? ` (紐づけ${res.linkedCount}件)` : ''), 'success');
+            const buf = await file.arrayBuffer();
+            const text = decodeBufferSmart(buf);
+            const count = parseAndApplyMasterCsv(text, file.name);
+            showToast(`${file.name} を読み込みました (${count}件)`, 'success');
           } catch (err) {
-            showToast(`マスター読込エラー: ${err.message}`, 'error');
+            showToast(`CSV読込エラー: ${err.message}`, 'error');
           }
         });
 
-        // Linked Master Reload
-        el.reloadLinkedBtn.addEventListener('click', () => el.linkedFileInput.click());
-        el.linkedFileInput.addEventListener('change', async (e) => {
-          const file = e.target.files[0];
-          e.target.value = '';
-          if (!file) return;
-          try {
-            const text = await readFileSmartText(file);
-            const res = importLinkedMasterCsv(text);
-            showToast(`紐づけ読込完了: 新規${res.added}件 / 更新${res.updated}件`, 'success');
-          } catch (err) {
-            showToast(`紐づけ読込エラー: ${err.message}`, 'error');
+        el.resetLogsBtn.addEventListener('click', () => {
+          if (state.logs.length === 0 && Object.keys(state.unregAliases).length === 0) {
+            showToast('消去する棚卸ログはありません', 'warn');
+            return;
           }
+          if (!confirm(`棚卸ログ（${state.logs.length}件）と未登録仮番をリセットしますか？\n（マスターデータは消えません。先にCSV出力することをおすすめします）`)) {
+            return;
+          }
+          state.logs = [];
+          state.unregAliases = {};
+          state.lastBoxCount = null;
+          saveToStorage();
+          renderAll();
+          showToast('棚卸ログをリセットしました', 'warn');
         });
 
         // Camera & Photo Scan
         el.toggleCameraBtn.addEventListener('click', () => {
+          unlockAudio();
           if (state.scanning) {
             state.cameraUsed = false;
             stopCamera();
@@ -2811,27 +2339,32 @@
           try {
             state.torchOn = !state.torchOn;
             await track.applyConstraints({ advanced: [{ torch: state.torchOn }] });
-            el.torchBtn.textContent = state.torchOn ? '🔦 ライトON' : '🔦 ライト';
+            el.torchBtn.textContent = state.torchOn ? '🔦 ON' : '🔦 ライト';
           } catch (_) {
-            showToast('ライト制御に対応していません', 'warn');
+            showToast('ライト制御に非対応の端末です', 'warn');
           }
         });
 
-        el.photoScanBtn.addEventListener('click', () => el.photoScanInput.click());
+        el.photoScanBtn.addEventListener('click', () => {
+          unlockAudio();
+          el.photoScanInput.click();
+        });
         el.photoScanInput.addEventListener('change', async (e) => {
           const file = e.target.files[0];
           e.target.value = '';
           if (file) await handlePhotoScan(file);
         });
 
-        // Manual Code Input & Autocomplete
+        // Manual Code Input
         el.manualSubmitBtn.addEventListener('click', () => {
+          unlockAudio();
           const code = normalizeCode(el.manualCodeInput.value);
           if (!code) {
             showToast('専用部品CDを入力してください', 'warn');
             return;
           }
-          onCodeDetected(code, '手入力');
+          playBeep(1680, 65);
+          onCodeMatched(code);
         });
 
         el.manualCodeInput.addEventListener('keydown', (e) => {
@@ -2841,57 +2374,20 @@
           }
         });
 
-        el.manualCodeInput.addEventListener('input', () => {
-          const q = normalizeCode(el.manualCodeInput.value).toLowerCase();
-          if (!q) {
-            el.manualAutocomplete.style.display = 'none';
-            return;
-          }
-          const matches = Object.values(state.linkedMap)
-            .filter((item) => `${item.code} ${item.variety} ${item.detail}`.toLowerCase().includes(q))
-            .slice(0, 10);
-          if (matches.length === 0) {
-            el.manualAutocomplete.style.display = 'none';
-            return;
-          }
-          el.manualAutocomplete.innerHTML = matches.map((item) => `
-            <div class="autocomplete-item" data-ac-code="${escapeHtml(item.code)}">
-              <span><strong>${escapeHtml(item.code)}</strong> — ${escapeHtml(item.variety)} ${escapeHtml(item.detail)}</span>
-              <span class="muted-note">${item.packQty}枚</span>
-            </div>
-          `).join('');
-          el.manualAutocomplete.style.display = 'block';
-        });
-
-        el.manualAutocomplete.addEventListener('click', (e) => {
-          const row = e.target.closest('[data-ac-code]');
-          if (!row) return;
-          onCodeDetected(row.dataset.acCode, '検索選択');
-        });
-
-        // Hero Link Edit
-        el.editLinkBtn.addEventListener('click', () => {
-          if (state.currentCode) openLinkModal(state.currentCode, null);
-        });
-        el.heroPackBox.addEventListener('click', () => {
-          if (state.currentCode) openLinkModal(state.currentCode, null);
-        });
-
-        // Box Presets & Tenkey
+        // Box Count Presets & Input
         el.presetGrid.addEventListener('click', (e) => {
           const btn = e.target.closest('[data-val]');
           if (!btn) return;
-          setBoxCountPreset(Number(btn.dataset.val));
+          el.boxCountInput.value = btn.dataset.val;
+          renderBoxPanel();
         });
 
-        el.tenkeyPanel.addEventListener('click', (e) => {
-          const btn = e.target.closest('[data-tk]');
-          if (!btn) return;
-          handleTenkeyPress(btn.dataset.tk);
-        });
-
-        el.toggleTenkeyBtn.addEventListener('click', () => {
-          el.tenkeyPanel.classList.toggle('hidden');
+        el.boxCountInput.addEventListener('input', renderBoxPanel);
+        el.boxCountInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            if (!el.registerBtn.disabled) registerEntry(null);
+          }
         });
 
         el.registerBtn.addEventListener('click', () => registerEntry(null));
@@ -2899,32 +2395,33 @@
           if (state.lastBoxCount > 0) registerEntry(state.lastBoxCount);
         });
 
-        // Exports & Logs
-        el.exportRawCsvBtn.addEventListener('click', exportRawLogCsv);
-        el.exportSummaryCsvBtn.addEventListener('click', exportSummaryCsv);
-        el.exportLinkedCsvBtn.addEventListener('click', exportLinkedMasterCsv);
-        el.undoLastBtn.addEventListener('click', undoLastLog);
+        // CSV Export Buttons
+        el.exportCsvBtn.addEventListener('click', exportInventoryCsv);
+        el.bdExportCsvBtn.addEventListener('click', exportInventoryCsv);
 
-        el.clearLogsBtn.addEventListener('click', () => {
-          if (state.logs.length === 0) return;
-          if (!confirm(`登録済みログ ${state.logs.length}件 をすべて消去しますか？\n（先にCSV出力することをおすすめします）`)) return;
-          state.logs = [];
-          saveToStorage();
-          renderAll();
-          showToast('棚卸ログを全消去しました', 'warn');
+        // Breakdown Modal
+        el.openBreakdownBtn.addEventListener('click', () => {
+          renderBreakdownModal();
+          el.breakdownModal.classList.add('open');
+        });
+        el.closeBreakdownBtn.addEventListener('click', () => el.breakdownModal.classList.remove('open'));
+        el.closeBreakdownFooterBtn.addEventListener('click', () => el.breakdownModal.classList.remove('open'));
+
+        el.tabHistoryBtn.addEventListener('click', () => {
+          state.breakdownTab = 'history';
+          renderBreakdownModal();
+        });
+        el.tabSummaryBtn.addEventListener('click', () => {
+          state.breakdownTab = 'summary';
+          renderBreakdownModal();
         });
 
-        el.logList.addEventListener('click', (e) => {
-          const editBtn = e.target.closest('[data-edit-box]');
+        el.undoLastBtn.addEventListener('click', undoLastLog);
+
+        el.bdListContainer.addEventListener('click', (e) => {
+          const editBtn = e.target.closest('[data-edit-log]');
           if (editBtn) {
-            openEditBoxModal(Number(editBtn.dataset.editBox));
-            return;
-          }
-          const linkBtn = e.target.closest('[data-link-log]');
-          if (linkBtn) {
-            const logId = Number(linkBtn.dataset.linkLog);
-            const log = state.logs.find((l) => l.id === logId);
-            if (log) openLinkModal(log.code, logId);
+            openEditEntryModal(Number(editBtn.dataset.editLog));
             return;
           }
           const delBtn = e.target.closest('[data-del-log]');
@@ -2933,59 +2430,8 @@
           }
         });
 
-        // Link Modal Events
-        el.closeLinkModalBtn.addEventListener('click', closeLinkModal);
-        el.skipLinkBtn.addEventListener('click', () => {
-          closeLinkModal();
-          showToast('未登録のまま登録できます', 'warn');
-        });
-        el.saveLinkBtn.addEventListener('click', saveLinkFromModal);
-
-        el.gradeFilterChips.addEventListener('click', (e) => {
-          const btn = e.target.closest('[data-grade]');
-          if (!btn) return;
-          state.selectedGrade = btn.dataset.grade;
-          renderLinkModalPickers();
-        });
-
-        el.catFilterChips.addEventListener('click', (e) => {
-          const btn = e.target.closest('[data-cat]');
-          if (!btn) return;
-          state.selectedCategory = btn.dataset.cat;
-          renderLinkModalPickers();
-        });
-
-        el.masterPickSearch.addEventListener('input', renderLinkModalPickers);
-
-        el.masterPickList.addEventListener('click', (e) => {
-          const card = e.target.closest('[data-midx]');
-          if (!card) return;
-          const idx = Number(card.dataset.midx);
-          const item = state.productMaster[idx];
-          if (!item) return;
-          state.selectedMasterIdx = idx;
-          el.linkVarietyInput.value = item.specGroup;
-          el.linkDetailInput.value = buildDetailString(item.category, item.thickness);
-          el.linkPackInput.value = String(item.defaultPack || 1);
-          renderLinkModalPickers();
-        });
-
-        el.linkPackMinus.addEventListener('click', () => {
-          const v = Math.max(0, (parseInt(el.linkPackInput.value, 10) || 0) - 1);
-          el.linkPackInput.value = String(v);
-        });
-        el.linkPackPlus.addEventListener('click', () => {
-          const v = (parseInt(el.linkPackInput.value, 10) || 0) + 1;
-          el.linkPackInput.value = String(v);
-        });
-        el.packQuickChips.addEventListener('click', (e) => {
-          const btn = e.target.closest('[data-pack]');
-          if (!btn) return;
-          el.linkPackInput.value = btn.dataset.pack;
-        });
-
-        // Edit Box Modal Events
-        el.closeEditBoxBtn.addEventListener('click', () => el.editBoxModal.classList.remove('open'));
+        // Edit Entry Modal
+        el.closeEditEntryBtn.addEventListener('click', () => el.editEntryModal.classList.remove('open'));
         el.editBoxPresetGrid.addEventListener('click', (e) => {
           const btn = e.target.closest('[data-eb]');
           if (!btn) return;
@@ -2993,68 +2439,19 @@
           updateEditBoxPresets(btn.dataset.eb);
         });
         el.editBoxInput.addEventListener('input', () => updateEditBoxPresets(el.editBoxInput.value));
-        el.saveEditBoxBtn.addEventListener('click', saveEditBoxModal);
-
-        // Search Modal Events
-        const openSearch = () => {
-          el.linkedSearchInput.value = '';
-          renderLinkedSearchModal();
-          el.searchModal.classList.add('open');
-        };
-        el.openSearchModalBtn.addEventListener('click', openSearch);
-        el.linkedStatusPill.addEventListener('click', openSearch);
-        el.closeSearchModalBtn.addEventListener('click', () => el.searchModal.classList.remove('open'));
-        el.closeSearchFooterBtn.addEventListener('click', () => el.searchModal.classList.remove('open'));
-        el.linkedSearchInput.addEventListener('input', renderLinkedSearchModal);
-
-        el.linkedSearchList.addEventListener('click', (e) => {
-          const pick = e.target.closest('[data-pick-linked]');
-          if (pick) {
-            el.searchModal.classList.remove('open');
-            onCodeDetected(pick.dataset.pickLinked, '一覧選択');
-            return;
-          }
-          const edit = e.target.closest('[data-edit-linked]');
-          if (edit) {
-            el.searchModal.classList.remove('open');
-            openLinkModal(edit.dataset.editLinked, null);
-            return;
-          }
-          const del = e.target.closest('[data-del-linked]');
-          if (del) {
-            const c = del.dataset.delLinked;
-            if (confirm(`コード「${c}」の紐づけを削除しますか？`)) {
-              delete state.linkedMap[c];
-              saveToStorage();
-              renderLinkedSearchModal();
-              renderAll();
-              showToast(`${c} の紐づけを削除しました`, 'warn');
-            }
-          }
-        });
-
-        el.clearLinkedBtn.addEventListener('click', () => {
-          const count = Object.keys(state.linkedMap).length;
-          if (count === 0) return;
-          if (!confirm(`保存されている紐づけ ${count}件 をすべて消去しますか？`)) return;
-          state.linkedMap = {};
-          saveToStorage();
-          renderLinkedSearchModal();
-          renderAll();
-          showToast('紐づけデータを全消去しました', 'warn');
-        });
+        el.saveEditEntryBtn.addEventListener('click', saveEditEntryModal);
       }
 
       // ============================================================
-      // Bootstrap & Service Worker Registration
+      // Bootstrap
       // ============================================================
       async function init() {
         loadFromStorage();
         bindEvents();
+        renderStartupModalInfo();
         renderAll();
         await initBarcodeDetectors();
 
-        // Register Service Worker only on HTTP(S)/localhost contexts
         if ('serviceWorker' in navigator &&
             (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
           navigator.serviceWorker.register('./sw.js').catch(() => {});
